@@ -8,7 +8,8 @@ Aufruf: python3 layout3.py   (nach plaene3, piktos3, piktos3c, schnitte3, Blende
 import base64, json, os, re
 
 HIER = os.path.dirname(os.path.abspath(__file__))
-O3 = os.path.join(HIER, "out3")
+O3 = os.path.join(HIER, "out3")                          # Pläne und Schnitte
+O4 = os.path.join(HIER, "out4")                          # Stand 4: Piktos und Blätter
 FONT = '"Helvetica Neue", Helvetica, Arial, sans-serif'
 C = dict(papier="#FEFEFD", anthrazit="#46494B", schwarz="#1E2022", grau40="#A3A8AB", altrosadunkel="#8F4F56", altrosa="#C4797F")
 KW = json.load(open(os.path.join(HIER, "bebauung3.json")))["kennwerte"]
@@ -67,14 +68,14 @@ def massstab(x, y, mst, laenge_m, nord=True):
 
 def pikto_reihe(datei, x, y, breite):
     """Sechs Kacheln einer Pikto-Serie ohne Serientitel (Ausschnitt ab Kachelkante)."""
-    p = os.path.join(O3, "pikto", datei)
+    p = os.path.join(O4, "pikto", datei)
     h = breite * 390 / 2024
     return bild(p, x, y, breite, h, crop=(0, 110, 2024, 390)), h
 
 
 def pikto_raster(datei, x, y, kachel, spalten=3, gap=6):
     """Sechs Kacheln als Raster spalten × (6/spalten), Kachel + Text."""
-    p = os.path.join(O3, "pikto", datei)
+    p = os.path.join(O4, "pikto", datei)
     o, hz = [], kachel * 390 / 300
     for i in range(6):
         sx, sy = i % spalten, i // spalten
@@ -92,8 +93,8 @@ ERKLAERUNG = [
     ("Morph", "Vom geschlossenen Werk (Q1) über den Park (Q2) zum Wald (Q3): je weiter vom Bahnhof, desto grüner und offener."),
     ("Ankunft", "Der Bahnhofsplatz liegt im Osten von A.1, gerahmt von Markthalle, Arkade und Turm. Ein Tor führt über den Teppich zum Eingangsplatz."),
     ("Loop", f"Ein {LOOP_M / 1000:.1f} km langer Weg verbindet alle Orte – mit Waldbrücke über die Komturstraße und Ringsteg an der Badebucht.".replace(".", ",", 1)),
-    ("Erschließung", "Autos bleiben an Komtur-, Germania- und Westachse, Garagen am Rand. Innen: Wege, Höfe, Plätze."),
-    ("Funktion formt", "Werk geschlossen, Park durchlässig, Kultur im Osten offen, Wohnen am Wald locker."),
+    ("Erschließung", "Autos bleiben an Komtur-, Germania- und Westachse, Quartiersgaragen am Rand. Innen: Wege, Gärten, Plätze."),
+    ("Grünraum je Quartier", "Platz, Dach, Park, Wald, Garten, Wasser: der Freiraum im Feld ist öffentlich und grün – kein Hof."),
 ]
 
 
@@ -120,31 +121,26 @@ def blatt1():
     # Lageplan 1:2000 maßstäblich (390 × 565 mm)
     o.append(rahmen_titel(20, 68, "Lageplan Baufelder", "M 1:2000"))
     o.append(bild(os.path.join(O3, "lageplan_baufelder_2000.svg"), 20, 68, 390, 539, crop=(0, 104, 1560, 2156)))  # Plan-Titelband oben abgeschnitten
-    # Axonometrie
-    luft = os.path.join(HIER, "3d", "k3_luft.png")
-    luft = luft if os.path.exists(luft) else os.path.join(HIER, "3d", "k3_luft_klein.png")
+    # Axonometrie (Stand 4 skizzenhaft, sonst Stand 3)
+    luft = next(p for p in (os.path.join(HIER, "3d", f) for f in ("k4_luft.png", "k3_luft.png", "k3_luft_klein.png")) if os.path.exists(p))
     o.append(rahmen_titel(430, 68, "Das Quartier von Süden", "Axonometrie"))
-    o.append(bild(luft, 430, 68, 600, 375))
-    # Erläuterung
+    o.append(bild(luft, 430, 68, 470, 294))
     y = 74
-    o.append(rahmen_titel(1050, 68, "Konzept in sechs Sätzen"))
-    for t, s in ERKLAERUNG:
-        a, h = absatz(1050, y, 230, t, s)
+    o.append(rahmen_titel(925, 68, "Konzept in sechs Sätzen"))
+    for t, s_ in ERKLAERUNG:
+        a, h = absatz(925, y, 355, t, s_)
         o.append(a)
-        y += h + 7
-    # Kennwerte als Zahlen
+        y += h + 5
     zahlen = [(f'{KW["gfz"]:.2f}'.replace(".", ","), "GFZ netto"), (f'{KW["we"]:,}'.replace(",", "."), "Wohnungen"),
               (f'{KW["ew"]:,}'.replace(",", "."), "Einwohner*innen"), (f'{KW["nicht_wohnen"]} %', "Arbeiten, Kultur, Soziales")]
-    for i, (z, s) in enumerate(zahlen):
-        xx, yy = 1050 + (i % 2) * 118, y + 14 + (i // 2) * 30
-        o.append(text(xx, yy, z, 11, C["altrosadunkel"], weight=500) + text(xx, yy + 7, s, 3.6))
-    # Pikto-Reihen A und C
-    o.append(rahmen_titel(430, 466, "Das Areal in sechs Bildern"))
-    r, h = pikto_reihe("pikto_A_areal.svg", 430, 466, 850)
-    o.append(r)
-    o.append(rahmen_titel(430, 466 + h + 16, "Sechs Quartiere, sechs Typologien"))
-    r, h2 = pikto_reihe("pikto_C_typologien.svg", 430, 466 + h + 16, 850)
-    o.append(r)
+    for i, (z, s_) in enumerate(zahlen):
+        o.append(text(925 + i * 90, y + 16, z, 10, C["altrosadunkel"], weight=500) + text(925 + i * 90, y + 23, s_, 3.4))
+    for k, (datei, titel) in enumerate((("pikto_F_entstehung.svg", "Wie die Idee entstand"), ("pikto_A_areal.svg", "Das Areal in sechs Bildern"),
+                                        ("pikto_C_typologien.svg", "Sechs Quartiere, sechs Typologien"))):
+        yy = 382 + k * 168
+        o.append(rahmen_titel(430, yy, titel))
+        r, _ = pikto_reihe(datei, 430, yy, 800)
+        o.append(r)
     # Pflicht-Piktos E unter dem Lageplan
     o.append(rahmen_titel(20, 656, "Dichte, Höhe, Material, Gestaltung"))
     r, _ = pikto_raster("pikto_E_dichte.svg", 20, 656, 82, spalten=3, gap=7.5)
@@ -162,20 +158,23 @@ def blatt2():
     o.append(rahmen_titel(542, 66, "Hauptplatz, Park und Gärten", "M 1:1000"))
     o.append(bild(hp, 542, 66, 490, 324, crop=(0, 108, 1470, 972)))
     o.append(f'<rect x="942" y="370" width="90" height="20" fill="{C["papier"]}"/>' + massstab(1020, 380, 1000, 50))
-    o.append(text(542, 400, "öffentlich · halböffentlich · privat · Staffage", 3.6, C["altrosadunkel"]))
-    o.append(rahmen_titel(1046, 66, "Regelwerk Baufeld"))
-    r, h = pikto_raster("pikto_B_regeln.svg", 1046, 66, 74, spalten=3, gap=6)
+    o.append(text(542, 400, "Grünraum je Quartier · privat 3 m · Regelmarken = Piktos B · P Quartiersgarage", 3.6, C["altrosadunkel"]))
+    o.append(rahmen_titel(1046, 66, "Regelwerk in vier Maßstäben"))
+    r, h = pikto_raster("pikto_B_regelwerk.svg", 1046, 66, 74, spalten=3, gap=6)
     o.append(r)
-    o.append(rahmen_titel(1046, 66 + h + 18, "Höfe und Grünraum"))
-    r, _ = pikto_raster("pikto_D_hoefe.svg", 1046, 66 + h + 18, 74, spalten=3, gap=6)
+    o.append(rahmen_titel(1046, 66 + h + 18, "Fünf Grünräume und ein Platz"))
+    r, _ = pikto_raster("pikto_D_gruenraeume.svg", 1046, 66 + h + 18, 74, spalten=3, gap=6)
     o.append(r)
-    o.append(bild(os.path.join(O3, "schnitt_AA_500.svg"), 20, 512, 504, 158))
-    o.append(bild(os.path.join(O3, "schnitt_BB_500.svg"), 540, 512, 720, 158))
+    from re import search
+    for datei, x in (("schnitt_AA_500.svg", 20), ("schnitt_BB_500.svg", 506)):
+        w_, h_ = (float(v) for v in search(r'width="([\d.]+)mm" height="([\d.]+)mm"', open(os.path.join(O3, datei)).read(300)).groups())
+        o.append(bild(os.path.join(O3, datei), x, 512, w_, h_))
     return svg(W, H, o)
 
 
 if __name__ == "__main__":
+    os.makedirs(O4, exist_ok=True)
     for name, s in (("blatt1_quer_130x90.svg", blatt1()), ("blatt2_quer_130x70.svg", blatt2())):
-        p = os.path.join(O3, name)
+        p = os.path.join(O4, name)
         open(p, "w", encoding="utf-8").write(s)
         print(p, round(os.path.getsize(p) / 1e6, 1), "MB")

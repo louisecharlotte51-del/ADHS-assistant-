@@ -14,8 +14,9 @@ OUT = os.path.join(HIER, "3d")
 K2 = "--k2" in ARGS
 K3 = "--k3" in ARGS                                   # Stand 3: bebauung3, Loop, Wasserader
 DIA = K3 or "--diagramm" in ARGS                      # diagrammatisch: weiße Volumen, schwarze Linien, Palette des Designsystems
+SKIZZE = "--skizze" in ARGS                           # Stand 4: skizzenhaft, mehr Plastizität (Schatten, wackelige Doppellinien)
 S = json.load(open(os.path.join(OUT, "szene_k3.json" if K3 else "szene_k2.json" if K2 else "szene_k1.json")))
-PRE = "k3_" if K3 else "k2_" if K2 else "k1_"
+PRE = ("k4_" if "--skizze" in ARGS else "k3_") if K3 else "k2_" if K2 else "k1_"
 EG_H, OG_H = 4.2, 3.1
 rnd = random.Random(7)
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -204,6 +205,21 @@ else:
     huelle.data.materials[0] = mat("dachglas", "#dfe9ee", 0.1, 0.25)
     STN.objects.link(huelle)
 
+if st.get("stiel"):                                   # Stand 4: Stiel – überdachter Weg vom Blatt zum Bahnhofsplatz
+    bm = bmesh.new()
+    prisma(bm, st["stiel"], 5.6, 6.1, 0)
+    r = st["stiel"]
+    for i in range(0, len(r), max(1, len(r) // 8)):
+        bmesh.ops.create_cone(bm, cap_ends=True, segments=6, radius1=0.2, radius2=0.2, depth=5.6, matrix=Matrix.Translation((r[i][0], r[i][1], 2.8)))
+    obj("stiel", bm, [mat("holz", "#c89b64")], STN)
+if S.get("menschen"):                                 # Staffage als einfache Figuren (Körper + Kopf), Kontur über Freestyle
+    MN = koll("Menschen")
+    bm = bmesh.new()
+    for x, y, hh in S["menschen"]:
+        bmesh.ops.create_cone(bm, cap_ends=True, segments=8, radius1=0.24, radius2=0.18, depth=hh - 0.3, matrix=Matrix.Translation((x, y, (hh - 0.3) / 2)))
+        bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.13, matrix=Matrix.Translation((x, y, hh - 0.12)))
+    obj("menschen", bm, [mat("mensch", "#46494B")], MN)
+
 # Stützen der Halle (Baumstützen)
 bm = bmesh.new()
 for p in d[:: max(1, len(d) // (14 if K2 else 10))]:
@@ -340,7 +356,7 @@ if DIA:                                               # rauschfrei: nur Sonnen (
     sc.render.film_transparent = True
     sc.cycles.max_bounces = 0
     sc.cycles.transparent_max_bounces = 16
-    sonne.data.energy = 2.0
+    sonne.data.energy = 2.6 if SKIZZE else 2.0
     sonne.data.angle = 0.0
     for m in bpy.data.materials:                      # Grundhelligkeit als Eigenleuchten statt Fülllicht: eine Lichtquelle = kein Rauschen
         b = m.node_tree.nodes.get("Principled BSDF") if m.use_nodes else None
@@ -348,7 +364,7 @@ if DIA:                                               # rauschfrei: nur Sonnen (
             continue
         if b.inputs["Emission Strength"].default_value == 0:
             b.inputs["Emission Color"].default_value = b.inputs["Base Color"].default_value
-            b.inputs["Emission Strength"].default_value = 0.5
+            b.inputs["Emission Strength"].default_value = 0.3 if SKIZZE else 0.5
         m.cycles.emission_sampling = "NONE"
 
 
@@ -382,6 +398,12 @@ def linien():
                 ol.objects.link(ob)
         ls.collection = ol
         stl.color = (0.012, 0.014, 0.016)
+        if SKIZZE:                                    # Handzeichnung: zwei Durchgänge, leichtes Wackeln, Strich dünner zum Ende
+            stl.chaining = "SKETCHY"
+            stl.rounds = 2
+            pn = stl.geometry_modifiers.new(name="Wackeln", type="PERLIN_NOISE_1D")
+            pn.frequency, pn.amplitude, pn.octaves = 8.0, 0.8, 2
+            stl.thickness_modifiers.new(name="Strich", type="ALONG_STROKE")
         return
     stl.chaining = "SKETCHY"
     stl.rounds = 2
@@ -421,5 +443,5 @@ else:
         bpy.ops.wm.obj_export(filepath=os.path.join(ziel, "OBJ", f"{PRE}{name}.obj"), export_selected_objects=True, forward_axis="Y",
                               up_axis="Z", export_uv=False, export_normals=True, export_materials=True, apply_modifiers=True)
         print("EXPORT", name, len(obs), flush=True)
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "konzept1_stand3.blend" if K3 else "konzept1_stand2.blend" if K2 else "konzept1_variante_A.blend"), compress=True)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, ("konzept1_stand4.blend" if SKIZZE else "konzept1_stand3.blend") if K3 else "konzept1_stand2.blend" if K2 else "konzept1_variante_A.blend"), compress=True)
 print("FERTIG", flush=True)

@@ -123,11 +123,10 @@ def bestand(bl, sch):
     s = lambda x: f"{mm(bl, x):.2f}"
     bl.path(sch, fill=F["anthrazit"], fill_opacity=".2")
     bl.path(unary_union([g for g, n in PL.KONTEXT]), fill=F["grau05"], stroke=F["grau40"], stroke_width=s(0.13))
+    bl.path(ST.STIEL, fill="#ffffff", stroke=F["schwarz"], stroke_width=s(0.25), stroke_dasharray="3 1.5")      # Stiel: überdachter Weg
     bl.path(ST.DACH, fill="#ffffff", stroke=F["schwarz"], stroke_width=s(0.35))
-    gitter = []
-    for k in range(-220, 221, 9):
-        gitter += [LineString([ST.w(k - 70, -60), ST.w(k + 70, 60)]), LineString([ST.w(k + 70, -60), ST.w(k - 70, 60)])]
-    bl.path(unary_union(gitter).intersection(ST.DACH.buffer(-0.8)), fill="none", stroke=F["schwarz"], stroke_width=s(0.13))
+    bl.path(unary_union(ST.ADERN).intersection(ST.DACH.buffer(-0.8)), fill="none", stroke=F["schwarz"], stroke_width=s(0.13))  # Lotus-Adern
+    bl.path(ST.STIEL.centroid.buffer(0.01), fill="none")
     for k in ST.KIOSKE + [ST.RADSTATION]:
         bl.path(k, fill="#ffffff", stroke=F["schwarz"], stroke_width=s(0.25))
     bl.path(U.KRAN, fill="none", stroke=F["schwarz"], stroke_width=s(0.25), stroke_dasharray="4 2")

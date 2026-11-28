@@ -86,7 +86,7 @@ def glatt(pts, n=3):
 
 # --- Wasserader als Bach: Bahnhofsdach -> Bahnhofsplatz -> Eingangsplatz -> Schulpark -> Hauptplatz -> Uferpark -> Bucht ---
 _bp, _ep = BAHNHOFSPLATZ.centroid, EINGANGSPLATZ.centroid
-WASSERADER = LineString(glatt([ST.w(15, -60), (_bp.x, _bp.y), (_ep.x, _ep.y), ST.w(-10, -250), (391228, 5813805), (391227, 5813712),
+WASSERADER = LineString(glatt([ST.w(0, -34), ST.w(6, -62), ST.w(20, -98), (_bp.x, _bp.y), (_ep.x, _ep.y), ST.w(-10, -250), (391228, 5813805), (391227, 5813712),
                                (391224, 5813620), (391262, 5813545), (391320, 5813470), (391343, 5813407), (391345, 5813330),
                                (391352, 5813290), (U.BUCHT.centroid.x, U.BUCHT.centroid.y + 8)], 3))
 

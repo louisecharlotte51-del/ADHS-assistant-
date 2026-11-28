@@ -64,8 +64,12 @@ def schnitt(datei, a, b, titel, namen, tiefe=60, extra=None):
         [x for n, g in PARKS for x in PL.baumraster(g.buffer(-3), 12, 0.45, seed=len(n) + int(g.area) % 97)] + \
         PL.baumraster(F3.WALD.buffer(-2), 8, 0.8, seed=11) + PL.baumraster(F3.BAHNHOFSPLATZ.buffer(-6), 13, 0.6, seed=5)
     geb = unary_union([h["geo"] for h in HS])
+    for n_, q_, P_ in F3.FELDER:                          # Feldbäume wie im Plan: Park locker, Wald dicht, Garten Obst
+        a_, d_ = {"2": (12, 0.6), "3": (6.5, 0.9), "4": (15, 0.35), "5": (16, 0.3)}.get(q_, (0, 0))
+        if a_:
+            bm += PL.baumraster(P_.difference(geb.buffer(3.5)).buffer(-1), a_, d_, seed=len(n_) * 13 + 7)
     for p, r in bm:
-        if p.distance(L) < 6 and not p.within(geb):
+        if p.distance(L) < 8 and not p.within(geb):
             s = L.project(p)
             o.append(f'<line x1="{X(s):.1f}" x2="{X(s):.1f}" y1="{z0:.1f}" y2="{Z(5):.1f}" stroke="{F["olivdunkel"]}" stroke-width="0.25"/>'
                      f'<circle cx="{X(s):.1f}" cy="{Z(9.5):.1f}" r="{4.4 * K:.1f}" fill="{F["salbei"]}" fill-opacity=".75" stroke="{F["olivdunkel"]}" stroke-width="0.13"/>')
@@ -135,9 +139,8 @@ def bahnhof(X, Z, L, stuecke):
 if __name__ == "__main__":
     namen_a = [("Ringbahn", ST.EINSCHNITT), ("A100", ST.A100_TROG), ("Deckel", ST.DECKEL), ("Bahnhofsplatz", F3.BAHNHOFSPLATZ),
                ("Teppich", F3.TEPPICH), ("Eingangsplatz", F3.EINGANGSPLATZ)]
-    print(schnitt("schnitt_AA_500.svg", ST.w(26, 32), ST.w(26, -200), "Schnitt A–A · Ankunft durchs Tor", namen_a, extra=bahnhof)[0])
-    hp = F3.ORTE["Hauptplatz"]
+    print(schnitt("schnitt_AA_500.svg", ST.w(26, 20), ST.w(26, -195), "Schnitt A–A · Ankunft durchs Tor", namen_a, extra=bahnhof)[0])
     fe = {n: P for n, q, P in F3.FELDER}
-    namen_b = [(f"Feld {n}", fe[n]) for n in fe] + [("Hauptplatz", [g for n, g in PARKS if n == "Grün 2"][0]),
-               ("Komturstraße", PL.E.KOMTUR_ACHSE.buffer(11, cap_style=2)), ("Gartenplatz", [g for n, g in PARKS if n == "Grün 4"][0])]
-    print(schnitt("schnitt_BB_500.svg", (391115, hp.y), (391455, hp.y), "Schnitt B–B · Villen, Hauptplatz, Gartenhof", namen_b)[0])
+    namen_b = [(f"{n} Werk" if q == "1" else f"{n} Park" if q == "2" else f"{n} Wald", P) for n, q, P in F3.FELDER if q in "123"] + \
+              [("Erholungsachse", PL.ACHSE_EW), ("Stadtwald", F3.WALD), ("Westachse", F3.WEST2.buffer(6))]
+    print(schnitt("schnitt_BB_500.svg", (391115, 5813712), (391115, 5813345), "Schnitt B–B · Morph: Werk – Park – Wald", namen_b, tiefe=45)[0])

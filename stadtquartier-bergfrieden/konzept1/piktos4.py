@@ -272,6 +272,22 @@ def main():
             ("F4 Baufelder", "Gebaut wird zwischen den Adern.", f4()),
             ("F5 Grünraum je Quartier", "Platz, Dach, Park, Wald, Garten und Wasser.", f5()),
             ("F6 Form folgt Grün", "Die Häuser folgen ihrem Grünraum.", f6())], "F")]
+    import piktos3c as P3c
+    q = {"A": "A.1", "1": "1.2", "2": "2.5", "3": "3.1", "4": "4.3", "5": "5.2"}
+    out.append(serie("pikto_C_typologien.svg", "Sechs Quartiere, sechs Typologien", "Jede Form folgt ihrem Grünraum – keine Höfe", [
+        ("A Platzrahmen", "Häuser rahmen den Bahnhofsplatz, der Turm markiert die Ankunft.", P3c.typ_kachel(q["A"], "A", 62)),
+        ("Q1 Werkhallen + Dachriegel", "Hallen füllen das Feld, Wohnriegel stehen auf dem Gartendach.", P3c.typ_kachel(q["1"], "1")),
+        ("Q2 Villen im Park", "Einzelhäuser am Feldrand, die Mitte bleibt Park.", P3c.typ_kachel(q["2"], "2")),
+        ("Q3 Waldhäuser", "Kleine Hausgruppen stehen zwischen den Bäumen.", P3c.typ_kachel(q["3"], "3")),
+        ("Q4 Gartenzeilen", "Freie Zeilen, dazwischen Gärten wie in der Kolonie.", P3c.typ_kachel(q["4"], "4")),
+        ("Q5 Terrassen", "Zeilen parallel zum Kanal, Gassen führen zum Wasser.", P3c.typ_kachel(q["5"], "5"))], "C"))
+    out.append(serie("pikto_E_dichte.svg", "Dichte, Höhe, Material", "Geschossigkeit und Gestaltung auf einen Blick", [
+        ("E1 Dichte", "Am Bahnhof am dichtesten, zum Wald hin lockerer.", P3c.e1()),
+        ("E2 Geschossigkeit", "Sieben Geschosse am Werk, drei bis vier im Wald.", P3c.e2()),
+        ("E3 Höhe", "Ein Hochpunkt am Bahnhof, zum Wasser hin niedrig.", P3c.e3()),
+        ("E4 Material", "Jedes Quartier hat sein Material, Holz zum Wald.", P3c.e4()),
+        ("E5 Gestaltung", "Hohes Erdgeschoss, wechselnde Fassaden, grünes Dach.", P3c.e5()),
+        ("E6 Mobilität", "Wenige Autos am Rand, viele Räder direkt am Haus.", P3c.e6())], "E"))
     print(*out, sep="\n")
 
 

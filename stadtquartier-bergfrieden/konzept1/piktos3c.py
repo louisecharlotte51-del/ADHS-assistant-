@@ -341,7 +341,7 @@ def main():
         ("Q1 Werkhallen + Dachriegel", "Hallen füllen das Feld, Wohnriegel stehen auf dem Gartendach.", typ_kachel(q["1"], "1")),
         ("Q2 Villen im Park", "Einzelhäuser am Feldrand, die Mitte bleibt Park.", typ_kachel(q["2"], "2")),
         ("Q3 Waldhäuser", "Kleine Hausgruppen stehen zwischen den Bäumen.", typ_kachel(q["3"], "3")),
-        ("Q4 Windradhöfe", "Vier Winkel um einen Gartenhof, an den Ecken offen.", typ_kachel(q["4"], "4")),
+        ("Q4 Gartenzeilen", "Freie Zeilen, dazwischen Gärten wie in der Kolonie.", typ_kachel(q["4"], "4")),
         ("Q5 Terrassen", "Zeilen parallel zum Kanal, Gassen führen zum Wasser.", typ_kachel(q["5"], "5"))])
     pe = blatt("pikto_E_dichte.svg", "Dichte, Höhe, Material", "Geschossigkeit und Gestaltung auf einen Blick", [
         ("E1 Dichte", "Am Bahnhof am dichtesten, zum Wald hin lockerer.", e1()),

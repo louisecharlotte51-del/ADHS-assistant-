@@ -110,3 +110,22 @@ def zeichne_daecher(bl):
 
 if __name__ == "__main__":
     print("Spannweite Ring", 48, "m · Deckel", round(DECKEL.area), "m² · Dach", round(DACH.area), "m²")
+
+
+# ---------------- Stand 4: Lotusblatt – Adern strahlen aus der Mitte (Querbrücke), Stiel führt zum Bahnhofsplatz ----------------
+from shapely.geometry import LineString as _LS
+
+
+def _adern(jede=6, kruemmung=0.05):
+    """Radiale Adern vom Blattmittelpunkt zum Rand, leicht gebogen (Regen läuft zur Mitte und durch den Stiel ab)."""
+    cx, cy = w(0, DACH_VC)
+    out = []
+    for x, y in list(DACH.exterior.coords)[:-1][::jede]:
+        dx, dy = x - cx, y - cy
+        mx, my = cx + dx * 0.5 - dy * kruemmung, cy + dy * 0.5 + dx * kruemmung
+        out.append(_LS([(cx, cy), (mx, my), (x, y)]))
+    return out
+
+
+ADERN = _adern()
+STIEL = _LS([w(0, -34), w(6, -62), w(20, -98)]).buffer(5, cap_style=2)    # überdachter Weg 10 m, Rinne zur Wasserader

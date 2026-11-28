@@ -119,6 +119,21 @@ S["station"] = dict(dach_grid=_rows, halle=ring(ST.HALLE), dach=ring(ST.DACH.sim
                     radstation=ring(ST.RADSTATION), grube=[ring(p) for p in getattr(grube, "geoms", [grube])], deckel=ring(ST.DECKEL),
                     bahnsteig=ring(ST.BAHNSTEIG), gleise=[[[round(x - OX, 1), round(y - OY, 1)] for x, y in l.coords] for l in ST.GLEISE], winkel=-26)
 S["ufer"] = dict(bucht=ring(U.BUCHT), badeschiff=ring(U.BADESCHIFF), kran=ring(U.KRAN))
+S["station"]["stiel"] = ring(ST.STIEL)
+# Menschen: Plätze dicht, Loop und Parks locker (lebendig, aber Diagramm)
+import random as _r
+_rnd = _r.Random(4)
+_menschen = []
+for flaeche, n in ((F3.BAHNHOFSPLATZ.union(F3.TEPPICH).union(F3.EINGANGSPLATZ), 90), (loop, 160), (parks.difference(geb.buffer(2)), 140),
+                   (FELD_U.difference(geb.buffer(3)), 120), (U.UFERWEG, 40)):
+    x0, y0, x1, y1 = flaeche.bounds
+    k = 0
+    while k < n:
+        p = Point(_rnd.uniform(x0, x1), _rnd.uniform(y0, y1))
+        if p.within(flaeche) and p.intersects(CLIP):
+            _menschen.append([round(p.x - OX, 1), round(p.y - OY, 1), round(_rnd.uniform(1.55, 1.85), 2)])
+            k += 1
+S["menschen"] = _menschen
 
 
 def kam(name, pos, ziel, linse, z=1.7, zz=None, ortho=None):
@@ -134,6 +149,7 @@ kam("hauptplatz", (_hp.x + 14, _hp.y - 10), (_hp.x - 80, _hp.y + 12), 20, z=1.7,
 kam("waldhaeuser", (391160, 5813478), (391120, 5813400), 20, z=1.7, zz=5)                             # aus der Lichtung zu den Hausgruppen
 _kp = [Point(k["pos"][0] + OX, k["pos"][1] + OY) for k in S["kameras"].values() if not k["ortho"]]
 S["baeume"] = [b for b in S["baeume"] if min(Point(b[0] + OX, b[1] + OY).distance(p) for p in _kp) > 12]   # keine Bäume vor der Linse
+S["menschen"] = [m for m in S["menschen"] if min(Point(m[0] + OX, m[1] + OY).distance(p) for p in _kp) > 14]
 os.makedirs(OUT, exist_ok=True)
 json.dump(S, open(os.path.join(OUT, "szene_k3.json"), "w"))
 print("Flächen", len(F), "Häuser", len(S["haeuser"]), "Kontext", len(S["kontext"]), "Bäume", len(S["baeume"]))
