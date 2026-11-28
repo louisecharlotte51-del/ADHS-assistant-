@@ -26,7 +26,7 @@ import ufer as U
 
 rnd = random.Random(23)
 NAME = {"A": "Platzrahmen + Turm", "1": "Werkhallen + Dachriegel", "2": "Villen im Park", "3": "Waldhäuser",
-        "4": "Winkelhöfe", "5": "Terrassen zum Wasser"}
+        "4": "Gartenzeilen", "5": "Terrassen zum Wasser"}
 
 
 def H(geo, g, typ, eg="wohnen", gruppe=None, sockel=0):
@@ -226,6 +226,27 @@ def winkelhoefe(P, name):
     return hs
 
 
+def gartenzeilen(P, name, tiefe=12.0, garten=20.0, lang=46.0, weg=14.0):
+    """Q4 Garten: freistehende Zeilen, dazwischen 20 m Gartenparzellen (Erinnerung an die Kleingartenkolonie).
+    Keine Höfe: jede Zeile steht frei im Garten, alle 46 m ein 14-m-Gartenweg quer durch (Abstand 0,4 H je Seite).
+    Richtung: längs oder quer zur langen Feldseite, je nachdem was mehr Wohnfläche ergibt."""
+    beste = []
+    for w in (hauptachse(P) - 90, hauptachse(P)):
+        rot, zur = nordrahmen(P, w)
+        r = rot(P).buffer(-3, join_style=2)
+        x0, y0, x1, y1 = r.bounds
+        wege = unary_union([box(x0 - 5, y, x1 + 5, y + weg) for y in np.arange(y0 + lang, y1, lang + weg)])
+        hs = []
+        for x in np.arange(x0 + 2, x1 - tiefe, tiefe + garten):
+            st = box(x, y0, x + tiefe, y1).intersection(r).difference(wege)
+            for p in getattr(st, "geoms", [st]):
+                if p.geom_type == "Polygon" and p.area > 220 and not p.buffer(-4).is_empty:
+                    hs.append(H(zur(p), 5, "gartenzeile", "wohnen", name))
+        if sum(h["geo"].area for h in hs) > sum(h["geo"].area for h in beste):
+            beste = hs
+    return beste
+
+
 # ---------------- Q5 Wasser ----------------
 def terrassen(P, name):
     ang = math.degrees(math.atan2(U.UFER.coords[-1][1] - U.UFER.coords[0][1], U.UFER.coords[-1][0] - U.UFER.coords[0][0]))
@@ -252,7 +273,7 @@ def terrassen(P, name):
 
 
 # ---------------- Zusammensetzen ----------------
-NICHT_WOHNEN = {"markthalle", "werkhalle", "sporthalle", "schule", "kita", "gartenhalle", "kulturhaus", "turm"}
+NICHT_WOHNEN = {"markthalle", "werkhalle", "schulhalle", "sporthalle", "schule", "kita", "gartenhalle", "kulturhaus", "turm"}
 INFO = {}
 
 
@@ -261,9 +282,10 @@ def feld(name, q, P):
         return ankunft_a1(P)
     if name == "A.2":
         return ankunft_a2(P)
-    if name == "1.1":
-        hs, _ = B2.feld(name, q, P)
-        return [H(h["geo"], h["g"], h["typ"], h["eg"]) for h in hs]
+    if name == "1.1":                                                   # Schule auf der Halle: Sporthalle + Werkstätten unten, Schulhof auf dem Dach
+        hs, zuf, hof = werkblock(P, name)
+        INFO[name] = dict(zufahrt=mapping(zuf) if not zuf.is_empty else None, werkhof=mapping(hof) if not hof.is_empty else None)
+        return [dict(h, typ="schulhalle", eg="bildung") if h["typ"] == "werkhalle" else dict(h, typ="schule", eg="bildung", g=5) for h in hs]
     if q == "1":
         hs, zuf, hof = werkblock(P, name)
         INFO[name] = dict(zufahrt=mapping(zuf) if not zuf.is_empty else None, werkhof=mapping(hof) if not hof.is_empty else None)
@@ -279,7 +301,7 @@ def feld(name, q, P):
     if q == "3":
         return waldhaeuser(P, name)
     if q == "4":
-        hs = winkelhoefe(P, name)
+        hs = gartenzeilen(P, name)
         if name == "4.3":
             gh = platziere(P.buffer(-3).difference(unary_union([h["geo"] for h in hs]).buffer(3)) if hs else P, 30, 16,
                            hauptachse(P), GRUEN4.centroid)
@@ -318,7 +340,7 @@ if __name__ == "__main__":
                 if p.geom_type == "Polygon" and p.area > 60:
                     hs.append(dict(h, geo=p, feld=name, quartier=q))
     ausnahme = lambda a, b: (a.get("gruppe") is not None and a.get("gruppe") == b.get("gruppe")) or \
-                            (a["feld"] == b["feld"] and {a["typ"], b["typ"]} & {"werkhalle", "markthalle"})
+                            (a["feld"] == b["feld"] and {a["typ"], b["typ"]} & {"werkhalle", "markthalle", "schulhalle"})
     hs, eingriffe = durchsetzen(hs, ausnahme=ausnahme, angebaut=1.6)
     k = kennwerte(hs)
     print({x: k[x] for x in ("gfz", "gfz_brutto", "we", "ew", "nicht_wohnen", "baufelder_ha")}, "Eingriffe", eingriffe)

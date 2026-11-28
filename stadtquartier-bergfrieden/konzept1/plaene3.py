@@ -16,6 +16,7 @@ import plaene2 as P2
 from plaene2 import F, FONT, DEFS, mm, schatten, stufe, dachlinien, pfeil, ort, mittellinie
 import felder3 as F3
 import ufer as U
+from bebauung import hauptachse
 
 _L3 = os.path.join(HIER, "loop3.json")                 # Loop als echter Weg (loop3.py), sonst Skizzenlinie aus felder3
 if os.path.exists(_L3):
@@ -27,7 +28,11 @@ N3 = json.load(open(os.path.join(HIER, "bebauung3.json")))
 HS = [dict(h, geo=shape(h["geo"])) for h in N3["haeuser"]]
 FELD_U = unary_union([P for _, _, P in F3.FELDER])
 GEB = unary_union([h["geo"] for h in HS])
-KUERZEL = {"A": "Platzrahmen", "1": "Werkhallen + Dachriegel", "2": "Villen im Park", "3": "Waldhäuser", "4": "Windradhöfe", "5": "Terrassen"}
+KUERZEL = {"A": "Platzrahmen", "1": "Werkhallen + Dachriegel", "2": "Villen im Park", "3": "Waldhäuser", "4": "Gartenzeilen", "5": "Terrassen"}
+# Fünf Grünraum-Qualitäten (+ Platz an der Ankunft): Farbe des Feld-Freiraums, Name
+GRUEN = {"A": (F["sandhell"], "Platz"), "1": (F["grau05"], "Dach"), "2": (F["salbeihell"], "Park"), "3": ("#C9D0A0", "Wald"),
+         "4": (F["salbeihell"], "Garten"), "5": (F["aquahell"], "Wasser")}
+QF = {n: q for n, q, P in F3.FELDER}
 rnd = random.Random(5)
 
 # Baulinie (Pflicht, an Achse/Platz/Park) vs. Baugrenze (darf zurückspringen)
@@ -95,6 +100,10 @@ def baeume(bl, dichte_wald=0.85, aus=None):
             bm += PL.baumraster(g.buffer(-3).difference(F3.WALD), 11, 0.45, seed=len(n) + int(g.area) % 97)
     bm += PL.reihe_baeume(PL.E.KOMTUR_ACHSE.intersection(GEBIET.buffer(20)), 12, 7.5) + PL.reihe_baeume(PL.E.KOMTUR_ACHSE.intersection(GEBIET.buffer(20)), 12, -7.5)
     bm += PL.reihe_baeume(F3.WASSERADER, 15, 7) + PL.reihe_baeume(U.UFER, 14, 8) + PL.reihe_baeume(F3.WEST2, 13, 6)
+    for n, q, P in F3.FELDER:                                    # Morph im Feld: Park locker, Wald dicht, Garten Obstbäume
+        a_, d_ = {"2": (12, 0.6), "3": (6.5, 0.9), "4": (15, 0.35), "5": (16, 0.3)}.get(q, (0, 0))
+        if a_:
+            bm += PL.baumraster(P.difference(GEB.buffer(3.5)).buffer(-1), a_, d_, seed=len(n) * 13 + 7)
     if aus is not None:
         bm = [(p, r) for p, r in bm if not p.within(aus)]
     return bm
@@ -159,7 +168,7 @@ def lageplan_baufelder():
     bestand(bl, sch)
     s = lambda x: f"{mm(bl, x):.2f}"
     for name, q, P in F3.FELDER:
-        bl.path(P, fill="#ffffff")
+        bl.path(P, fill=GRUEN[q][0], fill_opacity=".55")
         for l, art in kanten_art(P):
             if art == "baulinie":
                 bl.path(l, fill="none", stroke=F["schwarz"], stroke_width=s(0.7))
@@ -167,7 +176,7 @@ def lageplan_baufelder():
                 bl.path(l, fill="none", stroke=F["schwarz"], stroke_width=s(0.25), stroke_dasharray="5 3")
         c = P.representative_point()
         bl.text(c.x, c.y + 4, name, 11, F["anthrazit"], weight=700)
-        bl.text(c.x, c.y - 8, KUERZEL[q], 8, F["grau60"], italic=True)
+        bl.text(c.x, c.y - 8, f"{GRUEN[q][1]} · {KUERZEL[q]}", 8, F["grau60"], italic=True)
     bewegung(bl)
     for n, p in F3.ORTE.items():
         ort(bl, p, 12, n)
@@ -175,35 +184,50 @@ def lageplan_baufelder():
                  ("li", (F["schwarz"], 1, "5 3"), "Baugrenze: Haus darf zurückspringen"),
                  ("pf", None, "Loop: ein Weg verbindet alle Orte"), ("fl", F["aqua"], "Wasserader, Kanal, Badebucht"),
                  ("fl", F["oliv"], "Wald (wandert über die Komturstraße)"), ("fl", F["salbei"], "Parks, Erholungsachse"),
-                 ("fl", F["sandhell"], "Plätze, Uferweg")])
+                 ("fl", F["sandhell"], "Plätze, Uferweg"), ("fl", F["grau05"], "Feld: Grünraum je Quartier (Dach, Park, Wald, Garten, Wasser)")])
     kopf(bl, "Südring – Quartiere am Tempelhofer Feld", "Konzept I „Grüne Adern“ · Baufelder", 2000, "Plan 01")
     return bl
 
 
 # ------------------------------------------------------------------ 1:1000 Regel- und Detailpläne
 def zonen(bl):
-    """öffentlich (Papier/Sand) · halböffentlich (Rosa sehr hell) · privat (Salbei hell, 3 m an Gartenfassaden)."""
+    """Kein Hof: der Freiraum im Feld ist öffentlich zugänglicher Grünraum in der Qualität des Quartiers;
+    privat nur ein 3-m-Streifen an der Gartenfassade (Hecke gestrichelt = Schwelle)."""
     s = lambda x: f"{mm(bl, x):.2f}"
-    privat = []
-    for h in HS:
-        if h["typ"] in ("villa", "waldhaus", "terrasse", "winkelhaus", "rand", "werkriegel"):
-            privat.append(h["geo"].buffer(3, join_style=2))
-    privat = unary_union(privat).intersection(FELD_U).difference(GEB)
-    halb = FELD_U.difference(GEB).difference(privat).difference(F3.PLAETZE)      # Plätze bleiben öffentlich
-    bl.path(halb, fill=F["rosasehrhell"])
-    bl.path(privat, fill=F["salbeihell"])
-    bl.path(privat.boundary.intersection(halb.buffer(0.5)), fill="none", stroke=F["olivdunkel"], stroke_width=s(0.18), stroke_dasharray="2 2")
+    privat = unary_union([h["geo"].buffer(3, join_style=2) for h in HS if h["typ"] in ("villa", "waldhaus", "terrasse", "gartenzeile", "rand")])
+    privat = privat.intersection(FELD_U).difference(GEB)
+    for n, q, P in F3.FELDER:
+        if not P.intersects(bl.clip):
+            continue
+        frei = P.difference(GEB).difference(privat).difference(F3.PLAETZE)
+        bl.path(frei, fill=GRUEN[q][0])
+        if q == "4":                                              # Gartenparzellen 10 × 15 m, jede vierte mit Glashaus
+            a = hauptachse(P)
+            c = P.centroid
+            lin, haus = [], []
+            for k in range(-20, 21):
+                lin.append(affinity.rotate(LineString([(c.x + k * 10, c.y - 200), (c.x + k * 10, c.y + 200)]), a, origin=c))
+                lin.append(affinity.rotate(LineString([(c.x - 200, c.y + k * 15), (c.x + 200, c.y + k * 15)]), a, origin=c))
+                for j in range(-13, 14):
+                    if (k + j) % 4 == 0:
+                        haus.append(affinity.rotate(box(c.x + k * 10 + 2, c.y + j * 15 + 2, c.x + k * 10 + 5, c.y + j * 15 + 6), a, origin=c))
+            innen = frei.buffer(-2)
+            bl.path(unary_union(lin).intersection(innen), fill="none", stroke=F["olivdunkel"], stroke_width=s(0.13))
+            bl.path(unary_union([h for h in haus if h.within(innen)]), fill="#ffffff", stroke=F["grau60"], stroke_width=s(0.13))
+    bl.path(privat, fill="#ffffff")
+    bl.path(privat.boundary.intersection(FELD_U.difference(GEB).buffer(-0.3)), fill="none", stroke=F["olivdunkel"], stroke_width=s(0.18), stroke_dasharray="2 2")
 
 
 def bebauung(bl, eingaenge=True):
     s = lambda x: f"{mm(bl, x):.2f}"
     bl.path(unary_union([schatten(h["geo"], stufe(h["g"])) for h in HS if h["geo"].intersects(bl.clip)]), fill=F["anthrazit"], fill_opacity=".2")
-    for h in sorted(HS, key=lambda h: h["typ"] not in ("werkhalle", "markthalle")):
+    for h in sorted(HS, key=lambda h: h["typ"] not in ("werkhalle", "markthalle", "schulhalle")):
         g = h["geo"]
         if not g.intersects(bl.clip):
             continue
-        bl.path(g, fill="#ffffff", stroke=F["schwarz"], stroke_width=s(0.35))
-        if h["typ"] in ("werkhalle",):                                             # Sheddach
+        dach = {"werkhalle": F["salbeihell"], "schulhalle": F["sandhell"]}.get(h["typ"], "#ffffff")
+        bl.path(g, fill=dach, stroke=F["schwarz"], stroke_width=s(0.35))
+        if h["typ"] in ("werkhalle", "schulhalle"):                               # Gartendach: Beete in Reihen / Schulhof
             x0, y0, x1, y1 = g.bounds
             sh = unary_union([LineString([(x, y0), (x, y1)]) for x in range(int(x0) + 3, int(x1), 5)]).intersection(g.buffer(-0.8))
             bl.path(sh, fill="none", stroke=F["schwarz"], stroke_width=s(0.1))
@@ -219,7 +243,7 @@ def bebauung(bl, eingaenge=True):
         oeff = unary_union([F3.PLAETZE, unary_union([g for n, g in PARKS]), PL.ACHSE_EW]).buffer(25)
         for h in HS:
             g = h["geo"]
-            if h["typ"] in ("werkhalle", "markthalle") or not g.intersects(bl.clip) or g.area < 120:
+            if h["typ"] in ("werkhalle", "markthalle", "schulhalle") or not g.intersects(bl.clip) or g.area < 120:
                 continue
             ring = g.exterior
             p = ring.interpolate(ring.project(g.centroid.buffer(1).centroid) if False else 0.0)
@@ -259,9 +283,32 @@ def baenke(bl, linie, abstand=18):
 
 
 def regel_marke(bl, p, nr):
+    """Regelmarke mit dem Code des Piktos (B = Baufeld, Z = Zwischenraum, F = Freiraum, E = Erschließung)."""
     x, y = bl.xy(p.x, p.y)
-    bl.o.append(f'<g transform="translate({x:.1f},{y:.1f})" font-family=\'{FONT}\'><circle r="13" fill="{F["altrosadunkel"]}"/>'
-                f'<text y="4.5" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">R{nr}</text></g>')
+    bl.o.append(f'<g transform="translate({x:.1f},{y:.1f})" font-family=\'{FONT}\'><circle r="14" fill="{F["altrosadunkel"]}"/>'
+                f'<text y="4.5" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">{nr}</text></g>')
+
+
+def garagen():
+    """Quartiersgaragen (0,3 Stellplätze je Wohnung): im Erdgeschoss der Werkhallen an der Zufahrt, sonst an der Feldkante zur Randstraße."""
+    out = []
+    fe = {n: P for n, q, P in F3.FELDER}
+    for name, inf in N3.get("info", {}).items():
+        if isinstance(inf, dict) and inf.get("zufahrt"):
+            z = shape(inf["zufahrt"])
+            out.append(max([Point(c) for c in z.exterior.coords], key=lambda p: p.distance(fe[name].centroid)))
+    for name, strasse in (("4.3", "Sachsenhauser Straße"), ("5.1", "Sachsenhauser Straße"), ("A.2", "Germaniastraße")):
+        from shapely.ops import nearest_points
+        out.append(nearest_points(fe[name].buffer(-6), PL.STRASSEN[strasse])[0])
+    return out
+
+
+def zeichne_garagen(bl):
+    for p in garagen():
+        if p.within(bl.clip):
+            x, y = bl.xy(p.x, p.y)
+            bl.o.append(f'<g transform="translate({x:.1f},{y:.1f})" font-family=\'{FONT}\'><rect x="-11" y="-11" width="22" height="22" fill="{F["anthrazit"]}"/>'
+                        f'<text y="5" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">P</text></g>')
 
 
 def detail(bb, titel, nr, staffage_an=False, regeln=None, orte=None):
@@ -287,11 +334,13 @@ def detail(bb, titel, nr, staffage_an=False, regeln=None, orte=None):
     bewegung(bl, 2.5)
     for n, p in (orte or {}).items():
         ort(bl, p, 14, n)
+    zeichne_garagen(bl)
     for nr, p in (regeln or []):
         regel_marke(bl, p, nr)
-    legende(bl, [("fl", "#ffffff", "öffentlich: Straße, Platz, Park, Weg"), ("fl", F["rosasehrhell"], "halböffentlich: Hof, Parkhof, Werkhof (tagsüber offen)"),
-                 ("fl", F["salbeihell"], "privat: 3 m Terrasse / Vorgarten, Hecke gestrichelt"), ("pf", None, "Loop"),
-                 ("li", (F["schwarz"], 1.5, "none"), "▲ Hauseingang zum öffentlichen Raum")], breite=420)
+    legende(bl, [("fl", F["sandhell"], "Platz (Ankunft) · öffentlich"), ("fl", F["salbeihell"], "Park / Garten / Gartendach Q1 · öffentlich zugänglich"),
+                 ("fl", "#C9D0A0", "Wald Q3 · öffentlich zugänglich"), ("fl", F["aquahell"], "Wasser Q5: Regengärten, Ufer"),
+                 ("fl", F["grau05"], "Werkplatz Q1 · Anlieferung"), ("fl", "#ffffff", "privat: 3 m Terrasse, Hecke gestrichelt = Schwelle"),
+                 ("pf", None, "Loop"), ("li", (F["schwarz"], 1.5, "none"), "▲ Hauseingang · P Quartiersgarage · B1–E1 Regel = Pikto")], breite=440)
     kopf(bl, "Südring – Quartiere am Tempelhofer Feld", titel, 1000, nr)
     return bl
 
@@ -317,10 +366,14 @@ def speichere(bl, name):
 if __name__ == "__main__":
     print(speichere(lageplan_baufelder(), "lageplan_baufelder_2000.svg"))
     fe = {n: P for n, q, P in F3.FELDER}
+    hp = F3.ORTE["Hauptplatz"]
     print(speichere(detail((391020, 5813690, 391580, 5814110), "Regelplan · Ankunft und Q1 Werk", "Plan 02", regeln=[
-        (1, fe["1.4"].exterior.interpolate(0.62, normalized=True)), (2, fe["1.2"].centroid), (3, Point(391228, 5813740)),
-        (4, Point(391300, 5813890)), (5, fe["1.1"].centroid), (6, F3.BAHNHOFSPLATZ.centroid)],
+        ("B1", fe["1.4"].exterior.interpolate(0.62, normalized=True)), ("B2", fe["1.2"].centroid), ("Z1", Point(*ST.w(26, -178))),
+        ("F1", Point(F3.ORTE["Schulpark"].x - 22, F3.ORTE["Schulpark"].y + 14)), ("F2", Point(391228, 5813760)), ("E1", Point(391318, 5813842))],
         orte={"Bahnhofsplatz": F3.ORTE["Bahnhofsplatz"], "Schulpark": F3.ORTE["Schulpark"]}), "regelplan_ankunft_1000.svg"))
     print(speichere(detail((391040, 5813400, 391560, 5813760), "Vertiefung · Hauptplatz, Q2 Park und Q4 Gärten", "Plan 03", staffage_an=True,
-                           orte={"Hauptplatz": F3.ORTE["Hauptplatz"], "Gartenplatz": F3.ORTE["Gartenplatz"]}), "hauptplatz_1000.svg"))
+                           regeln=[("B2", fe["2.5"].centroid), ("Z1", Point(391131, 5813600)), ("F1", Point(hp.x - 30, hp.y + 22)),
+                                   ("F2", Point(hp.x + 12, hp.y - 30)), ("B1", fe["4.2"].exterior.interpolate(0.3, normalized=True)),
+                                   ("E1", Point(391500, 5813520))],
+                           orte={"Hauptplatz": hp, "Gartenplatz": F3.ORTE["Gartenplatz"]}), "hauptplatz_1000.svg"))
     print(speichere(schwarzplan(), "schwarzplan_5000.svg"))
