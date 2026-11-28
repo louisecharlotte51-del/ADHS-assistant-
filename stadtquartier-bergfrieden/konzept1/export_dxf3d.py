@@ -14,8 +14,9 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 S = json.load(open(os.path.join(HIER, "3d", "szene_k3.json")))
 doc = ezdxf.readfile(os.path.join(HIER, "out4", "konzept1_stand4.dxf"))
 msp = doc.modelspace()
-FARBE = {"3D_Bebauung": (255, 255, 255), "3D_Kontext": (209, 213, 215), "3D_Station": (200, 155, 100), "3D_Baeume": (161, 172, 103)}
-FL = {"umgebung": (254, 254, 253), "feld": (227, 232, 203), "asphalt": (209, 213, 215), "garten": (247, 245, 238), "platz": (242, 236, 214),
+# keine weißen Ebenen: auf weißem Hintergrund wären sie unsichtbar
+FARBE = {"3D_Bebauung": (100, 104, 108), "3D_Kontext": (175, 178, 180), "3D_Station": (200, 155, 100), "3D_Baeume": (106, 115, 64)}
+FL = {"umgebung": (228, 228, 224), "feld": (227, 232, 203), "asphalt": (209, 213, 215), "garten": (232, 236, 214), "platz": (230, 218, 203),
       "wiese": (205, 213, 165), "wald": (161, 172, 103), "wasser": (143, 191, 194), "loop": (196, 121, 127), "bruecke": (230, 218, 203)}
 for n, c in list(FARBE.items()) + [("3D_Freiraum_" + a, c) for a, c in FL.items()]:
     if n not in doc.layers:
