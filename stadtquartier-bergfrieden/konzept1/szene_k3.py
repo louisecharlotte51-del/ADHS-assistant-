@@ -131,7 +131,7 @@ kam("luft", (391110, 5812960), (391280, 5813600), 50, z=640, zz=0, ortho=1150)  
 kam("bahnhofsplatz", ST.w(27, -203), ST.w(30, -60), 16, z=1.7, zz=17)                                 # vom Teppich durchs Tor zu Platz, Turm, Dach
 _hp = F3.ORTE["Hauptplatz"]
 kam("hauptplatz", (_hp.x + 14, _hp.y - 10), (_hp.x - 80, _hp.y + 12), 20, z=1.7, zz=6)              # im Park: über Bach und Platz zu den Villen
-kam("waldhaeuser", (391160, 5813385), (391115, 5813445), 20, z=1.7, zz=6)                             # aus der Lichtung zu den Hausgruppen
+kam("waldhaeuser", (391160, 5813478), (391120, 5813400), 20, z=1.7, zz=5)                             # aus der Lichtung zu den Hausgruppen
 _kp = [Point(k["pos"][0] + OX, k["pos"][1] + OY) for k in S["kameras"].values() if not k["ortho"]]
 S["baeume"] = [b for b in S["baeume"] if min(Point(b[0] + OX, b[1] + OY).distance(p) for p in _kp) > 12]   # keine Bäume vor der Linse
 os.makedirs(OUT, exist_ok=True)

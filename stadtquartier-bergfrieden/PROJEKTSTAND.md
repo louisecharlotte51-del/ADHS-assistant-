@@ -47,7 +47,7 @@ Piktos statt Tabellen, diagrammatische statt „kindlicher“ Perspektiven.
 Reihenfolge (in `konzept1/`): `felder3.py` (Felder 2.5 + 1.5 neu, Plätze, Wald, Wasserader) → `bebauung3.py` → `loop3.py` (Loop als Weg
 um alle Häuser) → `plaene3.py` → `piktos3.py` (A, B, D) + `piktos3c.py` (C Typologien-Axo, E Dichte/Höhe/Material) → `schnitte3.py` →
 `szene_k3.py` → `blender -b --python blender_k1.py -- --k3 --render` / `--k3 --export` → `K=3 python3 dxf_export.py` → `layout3.py`.
-Ergebnisse in `konzept1/out3/` (Blatt 1 quer 130 × 90, Blatt 2 quer 130 × 70, PDF, DXF, 3D-Zip, Seite `index.html`).
+Ergebnisse in `konzept1/out3/` (Blatt 1 quer 130 × 90, Blatt 2 quer 130 × 70, PDF, DXF, 3D-Zip, Seite `index.html`). Seite: https://claude.ai/artifact/1ZrdXmPtHqaxK1Cxvs9aHK
 Kennwerte: GFZ 1,98 netto, ca. 1.625 WE, ca. 3.100 EW, Loop 2,4 km. Typologien: A Platzrahmen + Turm XIV, Q1 Werkhallen + Dachriegel,
 Q2 Villen im Park, Q3 Waldhäuser, Q4 Windradhöfe, Q5 Terrassen parallel zum Kanal.
 
