@@ -12,8 +12,10 @@ MODUS = "--export" if "--export" in ARGS else "--render"
 HIER = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HIER, "3d")
 K2 = "--k2" in ARGS
-S = json.load(open(os.path.join(OUT, "szene_k2.json" if K2 else "szene_k1.json")))
-PRE = "k2_" if K2 else "k1_"
+K3 = "--k3" in ARGS                                   # Stand 3: bebauung3, Loop, Wasserader
+DIA = K3 or "--diagramm" in ARGS                      # diagrammatisch: weiße Volumen, schwarze Linien, Palette des Designsystems
+S = json.load(open(os.path.join(OUT, "szene_k3.json" if K3 else "szene_k2.json" if K2 else "szene_k1.json")))
+PRE = "k3_" if K3 else "k2_" if K2 else "k1_"
 EG_H, OG_H = 4.2, 3.1
 rnd = random.Random(7)
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -42,6 +44,17 @@ def mat(name, farbe, rough=0.9, alpha=1.0):
         m.blend_method = "BLEND"
     m.diffuse_color = rgb(farbe)
     MATS[name] = m
+    return m
+
+
+def flach(name, farbe):
+    """Flache Farbe ohne Schattierung (Diagramm): Emission statt Licht."""
+    m = mat(name, farbe)
+    b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = (0, 0, 0, 1)
+    b.inputs["Emission Color"].default_value = rgb(farbe)
+    b.inputs["Emission Strength"].default_value = 1.0
+    m.cycles.emission_sampling = "NONE"              # kein Licht aus 900 Kronen: sonst Rauschen
     return m
 
 
@@ -83,7 +96,10 @@ def prisma(bm, ring, z0, z1, mi=0, deckel=True):
 
 # ---------------- Flächen ----------------
 FARBE = dict(umgebung="#ece9e2", feld="#d9e3c4", asphalt="#b9b6b0", pflaster="#e3ded4", platz="#e8dfcf", garten="#dfe6cc",
-             privatgarten="#d3ddb8", wiese="#c5d9a4", wald="#a9c68a", weg="#efe7d6", wasser="#8fc0d6", bruecke="#b8d09a")
+             privatgarten="#d3ddb8", wiese="#c5d9a4", wald="#a9c68a", weg="#efe7d6", wasser="#8fc0d6", bruecke="#b8d09a", loop="#C4797F")
+if DIA:                                               # Designsystem „Südring Tempelhof“
+    FARBE.update(umgebung="#FEFEFD", feld="#E3E8CB", asphalt="#D1D5D7", pflaster="#F0F1F2", platz="#F2ECD6", garten="#F7F5EE",
+                 privatgarten="#E3E8CB", wiese="#CDD5A5", wald="#A1AC67", weg="#F2ECD6", wasser="#8FBFC2", bruecke="#E6DACB", loop="#C4797F")
 FL = koll("Freiraum")
 for i, fl in enumerate(S["flaechen"]):
     bm = bmesh.new()
@@ -196,7 +212,7 @@ for p in d[:: max(1, len(d) // (14 if K2 else 10))]:
                           matrix=Matrix.Translation((x, y, 3.2)))
 obj("stuetzen", bm, [mat("holz", "#c89b64")], STN)
 
-if K2 and S.get("ufer"):
+if (K2 or K3) and S.get("ufer"):
     uf = S["ufer"]
     bm = bmesh.new()
     r = uf["bucht"]
@@ -230,14 +246,18 @@ SONDER = {"markthalle": "#e6d5bd", "werkhalle": "#dedcd6", "sporthalle": "#e7e3d
 wm = [mat("wand_" + q, c) for q, c in WAND.items()] + [mat("wand_" + t, c) for t, c in SONDER.items()]
 idx = {k: i for i, k in enumerate(list(WAND) + list(SONDER))}
 bw, bd, bf = bmesh.new(), bmesh.new(), bmesh.new()
+if DIA:
+    wm = [mat("weiss_dia", "#FFFFFF")] * len(wm)
 for h in S["haeuser"]:
     mi = idx[h["typ"]] if h["typ"] in SONDER else idx[h["q"]]
-    prisma(bw, h["ring"], 0, h["h"], mi, deckel=False)
+    prisma(bw, h["ring"], h.get("z0", 0), h["h"], mi, deckel=False)
     try:
         f = bd.faces.new([bd.verts.new((x, y, h["h"])) for x, y in h["ring"]])
-        f.material_index = 1 if h["typ"] in ("gartenhalle", "foodlab") else 0
+        f.material_index = 1 if h["typ"] in ("gartenhalle", "foodlab") or (DIA and h["typ"] == "werkhalle") else 0
     except ValueError:
         pass
+    if DIA:                                           # Diagramm: keine Fenster
+        continue
     # Fenster: Achsen 3,3 m, je Geschoss; EG publikum/gastro = Schaufenster
     r = h["ring"]
     a = sum(r[i][0] * r[(i + 1) % len(r)][1] - r[(i + 1) % len(r)][0] * r[i][1] for i in range(len(r)))
@@ -261,26 +281,36 @@ for h in S["haeuser"]:
                      bf.verts.new((mx + tx * w / 2, my + ty * w / 2, zb)), bf.verts.new((mx - tx * w / 2, my - ty * w / 2, zb))]
                 bf.faces.new(q).material_index = 1 if schau else 0
 obj("waende", bw, wm, GB)
-obj("daecher", bd, [mat("dach", "#d8d3c9"), mat("glasdach", "#cfe3e8", 0.1)], GB)
+obj("daecher", bd, [mat("dach_dia", "#FFFFFF"), mat("gartendach", "#CDD5A5")] if DIA else [mat("dach", "#d8d3c9"), mat("glasdach", "#cfe3e8", 0.1)], GB)
 obj("fenster", bf, [mat("fenster", "#6d7d8a", 0.25), mat("schaufenster", "#9fbccb", 0.15)], GB)
 KT = koll("Kontext")
 bm = bmesh.new()
 for h in S["kontext"]:
     prisma(bm, h["ring"], 0, h["h"], 0)
-obj("kontext", bm, [mat("kontext", "#d6d3cd")], KT)
+obj("kontext", bm, [mat("kontext_dia", "#E4E6E7") if DIA else mat("kontext", "#d6d3cd")], KT)
 
 # ---------------- Bäume ----------------
 BA = koll("Baeume")
 bm = bmesh.new()
 for x, y, hh in S["baeume"]:
     r = max(2.2, hh * 0.28) * rnd.uniform(0.85, 1.15)
+    if DIA:
+        r *= 0.8                                           # Diagramm: glatte, helle Kronen, Kontur über Freestyle
+        bmesh.ops.create_cone(bm, cap_ends=True, segments=5, radius1=0.11, radius2=0.08, depth=hh - r, matrix=Matrix.Translation((x, y, (hh - r) / 2)))
+        res = bmesh.ops.create_icosphere(bm, subdivisions=3, radius=r, matrix=Matrix.Translation((x, y, hh - r * 0.75)))
+        for v in res["verts"]:
+            for f in v.link_faces:
+                f.material_index = 1
+                f.smooth = True
+        continue
     bmesh.ops.create_cone(bm, cap_ends=True, segments=6, radius1=0.22, radius2=0.15, depth=hh - r,
                           matrix=Matrix.Translation((x, y, (hh - r) / 2)))
     res = bmesh.ops.create_icosphere(bm, subdivisions=2, radius=r, matrix=Matrix.Translation((x, y, hh - r * 0.75)) @ Matrix.Diagonal((1, 1, 0.85, 1)))
     for v in res["verts"]:
         for f in v.link_faces:
             f.material_index = 1 + (int(x * 7 + y * 3) % 3)
-obj("baeume", bm, [mat("stamm", "#7a6a58"), mat("laub0", "#9dbb7c"), mat("laub1", "#a9c48a"), mat("laub2", "#8fb06f")], BA)
+obj("baeume", bm, [mat("stamm_dia", "#A3A8AB"), flach("laub_dia", "#E3E8CB")] if DIA else
+    [mat("stamm", "#7a6a58"), mat("laub0", "#9dbb7c"), mat("laub1", "#a9c48a"), mat("laub2", "#8fb06f")], BA)
 
 # ---------------- Licht, Kamera, Linien ----------------
 sc.render.engine = "CYCLES"
@@ -304,12 +334,31 @@ cam.data.clip_end = 5000
 sc.collection.objects.link(cam)
 sc.camera = cam
 sc.view_settings.view_transform = "AgX"
+if DIA:                                               # rauschfrei: nur Sonnen (hart), kein Umgebungslicht, Hintergrund transparent
+    sc.view_settings.view_transform = "Standard"
+    w.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.0
+    sc.render.film_transparent = True
+    sc.cycles.max_bounces = 0
+    sc.cycles.transparent_max_bounces = 16
+    sonne.data.energy = 2.0
+    sonne.data.angle = 0.0
+    for m in bpy.data.materials:                      # Grundhelligkeit als Eigenleuchten statt Fülllicht: eine Lichtquelle = kein Rauschen
+        b = m.node_tree.nodes.get("Principled BSDF") if m.use_nodes else None
+        if b is None:
+            continue
+        if b.inputs["Emission Strength"].default_value == 0:
+            b.inputs["Emission Color"].default_value = b.inputs["Base Color"].default_value
+            b.inputs["Emission Strength"].default_value = 0.5
+        m.cycles.emission_sampling = "NONE"
 
 
 def zielen(k):
     cam.location = Vector(k["pos"])
     cam.rotation_euler = (Vector(k["ziel"]) - cam.location).to_track_quat("-Z", "Y").to_euler()
     cam.data.lens = k["linse"]
+    cam.data.type = "ORTHO" if k.get("ortho") else "PERSP"
+    if k.get("ortho"):
+        cam.data.ortho_scale = k["ortho"]
 
 
 def linien():
@@ -325,6 +374,15 @@ def linien():
     stl = ls.linestyle or bpy.data.linestyles.new("Skizze")
     ls.linestyle = stl
     stl.color = (0.17, 0.15, 0.13)
+    if DIA:                                           # klare Linien, Bäume mit Kontur; nur das Dachgitter ohne Linien
+        ol = koll("OhneLinie")
+        for ob in list(STN.objects):
+            if ob.name.startswith("dach_"):
+                STN.objects.unlink(ob)
+                ol.objects.link(ob)
+        ls.collection = ol
+        stl.color = (0.012, 0.014, 0.016)
+        return
     stl.chaining = "SKETCHY"
     stl.rounds = 2
     if not stl.geometry_modifiers:
@@ -340,8 +398,10 @@ if MODUS == "--render":
         k = S["kameras"][name]
         zielen(k)
         sc.render.line_thickness = 0.45 if name == "luft" else 0.9
-        sc.render.resolution_x, sc.render.resolution_y = (480, 300) if klein else (1440, 900)
-        sc.cycles.samples = 4 if klein else 16
+        sc.render.resolution_x, sc.render.resolution_y = (480, 300) if klein else ((2400, 1500) if name == "luft" else (1800, 1125)) if DIA else (1440, 900)
+        sc.cycles.samples = 4 if klein else 10 if DIA else 16
+        if DIA:
+            sc.render.line_thickness = 0.5 if name == "luft" else 0.85
         sc.render.filepath = os.path.join(OUT, f"{PRE}{name}{'_klein' if klein else ''}.png")
         bpy.ops.render.render(write_still=True)
         print("RENDER", name, flush=True)
@@ -361,5 +421,5 @@ else:
         bpy.ops.wm.obj_export(filepath=os.path.join(ziel, "OBJ", f"{PRE}{name}.obj"), export_selected_objects=True, forward_axis="Y",
                               up_axis="Z", export_uv=False, export_normals=True, export_materials=True, apply_modifiers=True)
         print("EXPORT", name, len(obs), flush=True)
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "konzept1_stand2.blend" if K2 else "konzept1_variante_A.blend"), compress=True)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "konzept1_stand3.blend" if K3 else "konzept1_stand2.blend" if K2 else "konzept1_variante_A.blend"), compress=True)
 print("FERTIG", flush=True)

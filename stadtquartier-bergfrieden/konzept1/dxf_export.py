@@ -43,6 +43,9 @@ def main():
     for n, c in LAYER.items():
         doc.layers.add(n, true_color=ezdxf.colors.rgb2int(c))
     msp = doc.modelspace()
+    V3 = os.environ.get("K") == "3"                    # Stand 3: Felder, Plätze, Wald, Loop aus felder3/loop3
+    if V3:
+        return stand3(doc, msp)
     for name, q, P in FELDER:
         poly(msp, P, "BAUFELD")
         c = P.representative_point()
@@ -81,6 +84,48 @@ def main():
         poly(msp, shape(G["A"]["privat"]), "PRIVAT_A")
         poly(msp, shape(G["A"]["halb"]), "HALBOEFF_A")
     p = os.path.join(PL.OUT if not V2 else os.path.join(PL.HIER, "out2"), "konzept1_stand2.dxf" if V2 else "konzept1_lageplan.dxf")
+    doc.saveas(p)
+    return p
+
+
+def stand3(doc, msp):
+    import json as _j
+    import felder3 as F3
+    import ufer as U
+    from shapely.geometry import LineString
+    for n, c in {"GEB_NEU": (30, 30, 30), "UFER": (60, 140, 190), "WALD": (80, 110, 50), "LOOP": (196, 121, 127), "WASSERADER": (60, 140, 190)}.items():
+        doc.layers.add(n, true_color=ezdxf.colors.rgb2int(c))
+    for name, q, P in F3.FELDER:
+        poly(msp, P, "BAUFELD")
+        c = P.representative_point()
+        msp.add_text(name, height=4, dxfattribs={"layer": "TEXT"}).set_placement((c.x - OX, c.y - OY))
+    for h in _j.load(open(os.path.join(PL.HIER, "bebauung3.json")))["haeuser"]:
+        g = shape(h["geo"])
+        z0 = hoehe(h["sockel"]) if h.get("sockel") else 0.0
+        n0 = len(msp)
+        poly(msp, g, "GEB_NEU", hoehe(h["g"]) - z0)
+        for e in list(msp)[n0:]:                        # Dachriegel auf der Halle: Unterkante = Hallendach
+            e.dxf.elevation = z0
+        c = g.representative_point()
+        msp.add_text(f'{h["g"]}G {h["typ"]}', height=1.6, dxfattribs={"layer": "TEXT"}).set_placement((c.x - OX, c.y - OY))
+    for g, n in PL.KONTEXT:
+        if g.intersects(PL.box(390900, 5813150, 391620, 5814260)):
+            poly(msp, g, "BESTAND", hoehe(n))
+    poly(msp, F3.PLAETZE, "PLATZ")
+    poly(msp, unary_union([g for n, g in PARKS] + [ACHSE_EW]).difference(F3.WALD), "PARK")
+    poly(msp, F3.WALD, "WALD")
+    poly(msp, LineString(_j.load(open(os.path.join(PL.HIER, "loop3.json")))["loop"]), "LOOP")
+    poly(msp, F3.WASSERADER, "WASSERADER")
+    poly(msp, F3.WEST2, "ACHSE_STRASSE")
+    for k, l, b in PL.WEGE:
+        poly(msp, l, "WEG_WOHNWEG" if k == "wohnweg" else "ACHSE_STRASSE")
+    for g in (ST.HALLE, ST.DACH, ST.RADSTATION, ST.BAHNSTEIG, ST.DECKEL, *ST.KIOSKE):
+        poly(msp, g, "STATION")
+    for g in (ST.BRUECKE_W, ST.BRUECKE_O, F3.WALDBRUECKE):
+        poly(msp, g, "BRUECKE")
+    for g in (U.UFERWEG, U.BUCHT, U.BADESCHIFF, U.STEG, U.KRAN, *U.INSELN):
+        poly(msp, g, "UFER")
+    p = os.path.join(PL.HIER, "out3", "konzept1_stand3.dxf")
     doc.saveas(p)
     return p
 

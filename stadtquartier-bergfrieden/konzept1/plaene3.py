@@ -17,6 +17,10 @@ from plaene2 import F, FONT, DEFS, mm, schatten, stufe, dachlinien, pfeil, ort, 
 import felder3 as F3
 import ufer as U
 
+_L3 = os.path.join(HIER, "loop3.json")                 # Loop als echter Weg (loop3.py), sonst Skizzenlinie aus felder3
+if os.path.exists(_L3):
+    F3.LOOP = LineString(json.load(open(_L3))["loop"])
+
 OUT = os.path.join(HIER, "out3")
 os.makedirs(OUT, exist_ok=True)
 N3 = json.load(open(os.path.join(HIER, "bebauung3.json")))
@@ -185,7 +189,7 @@ def zonen(bl):
         if h["typ"] in ("villa", "waldhaus", "terrasse", "winkelhaus", "rand", "werkriegel"):
             privat.append(h["geo"].buffer(3, join_style=2))
     privat = unary_union(privat).intersection(FELD_U).difference(GEB)
-    halb = FELD_U.difference(GEB).difference(privat)
+    halb = FELD_U.difference(GEB).difference(privat).difference(F3.PLAETZE)      # Plätze bleiben öffentlich
     bl.path(halb, fill=F["rosasehrhell"])
     bl.path(privat, fill=F["salbeihell"])
     bl.path(privat.boundary.intersection(halb.buffer(0.5)), fill="none", stroke=F["olivdunkel"], stroke_width=s(0.18), stroke_dasharray="2 2")

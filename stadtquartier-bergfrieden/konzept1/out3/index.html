@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Konzept I Stand 3</title>
+<style>
+/* VOICE: Planblatt im Designsystem „Südring Tempelhof“: kurze Sätze, Nomen zuerst, Befund vor Bild.
+   IDEA: die zwei Querformat-Blätter zuerst, danach jedes Bauteil einzeln zum Weiterarbeiten.
+   PICTURE: Blatt 1 groß; Piktos als Reihen; Renders als Grundlage zum Nacharbeiten.
+   COLOUR and TYPE: Papier #FEFEFD, Anthrazit #46494B, Titel Altrosa dunkel #8F4F56, Altrosa #C4797F nur für Hinweise; Helvetica.
+   LAYOUT: Blattkopf, Bänder je Thema, Bilder volle Breite. */
+:root{color-scheme:light dark;--bg:light-dark(#FEFEFD,#1b1c1d);--ink:light-dark(#46494B,#e6e6e3);--tit:light-dark(#8F4F56,#e1a3a8);
+--rule:light-dark(#D1D5D7,#3a3c3e);--card:light-dark(#ffffff,#232526);--rosa:light-dark(#F8DEDF,#3a2b2d);--akz:#C4797F;--mut:light-dark(#75797C,#a6aaad)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.56 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{color:var(--tit);line-height:1.1;text-wrap:balance;margin:0 0 .5em;font-weight:500}
+h1{font-size:clamp(32px,4.6vw,48px)}h2{font-size:clamp(24px,2.8vw,30px)}h3{font-size:14px;font-weight:700;letter-spacing:.06em;color:var(--ink)}
+.band{padding:clamp(26px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}.band+.band{border-top:1px solid var(--rule)}
+.nav{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;padding:12px max(5vw,16px);border-bottom:1px solid var(--rule);background:var(--bg)}
+.nav a{color:var(--ink);text-decoration:none;flex:none}.nav a:hover{color:var(--tit)}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}html{scroll-padding-top:60px}
+.kopf{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+figure{margin:0}figure img{width:100%;display:block;border:1px solid var(--rule);background:#fff}
+figcaption{font-size:13px;color:var(--mut);margin-top:6px}
+.lead{font-size:18px;max-width:64ch}.mut{color:var(--mut);font-size:14px}
+.zahlen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin:20px 0}
+.zahlen div{background:var(--card);padding:13px 15px}.zahlen b{display:block;font-size:clamp(24px,3vw,32px);font-weight:500;color:var(--tit);white-space:nowrap}
+.zahlen span{font-size:13px;color:var(--mut)}
+.jetzt{border:1px solid var(--akz);background:var(--rosa);padding:12px 16px;margin:16px 0}
+.zwei{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.breit{margin-top:22px}
+ul.kurz{padding-left:1.2em;max-width:72ch}ul.kurz li{margin:.35em 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;background:var(--card)}
+th,td{text-align:left;vertical-align:top;padding:9px 11px;border-bottom:1px solid var(--rule)}
+th{font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--mut)}td:first-child{font-weight:700;white-space:nowrap}
+td.n{text-align:right;white-space:nowrap}
+.bilder{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.prompt{font-size:13px;background:var(--rosa);padding:9px 12px;margin-top:8px;white-space:pre-wrap}
+button.copy{font:600 13px "Helvetica Neue",Arial,sans-serif;border:1px solid var(--ink);background:transparent;color:var(--ink);padding:6px 12px;min-height:36px;margin-top:6px;cursor:pointer}
+button.copy:focus-visible{outline:2px solid var(--tit);outline-offset:2px}
+.quelle{font-size:13px;color:var(--mut)}.quelle a{color:var(--tit);overflow-wrap:anywhere}
+@media(max-width:900px){.kopf,.zwei,.bilder{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-weight:400}.stack td:empty{display:none}}
+.dl{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.dl a{border:1px solid var(--ink);color:var(--ink);text-decoration:none;padding:7px 12px;font-size:14px;min-height:36px}.dl a:hover{color:var(--tit);border-color:var(--tit)}
+.reihe figure+figure{margin-top:26px}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav class="nav scroll" aria-label="Abschnitte"><a href="#blaetter">Blätter</a><a href="#plaene">Pläne</a><a href="#piktos">Piktos</a><a href="#regelwerk">Regelwerk</a><a href="#modell">3D</a><a href="#nacharbeit">Nacharbeit</a><a href="#fragen">Offene Fragen</a></nav>
+
+<section class="band" id="blaetter"><div class="wrap kopf">
+<figure><img src="web/blatt1.jpg" alt="Blatt 1 quer 130 × 90 cm: Lageplan 1:2000 mit Baufeldern, Axonometrie, Piktos zu Areal, Typologien und Dichte"><figcaption>Blatt 1 · quer 130 × 90 cm · Lageplan 1:2000 nur Baufelder</figcaption></figure>
+<div>
+<h1>Konzept I „Grüne Adern“, Stand 3: sechs Quartiere, sechs Typologien</h1>
+<p class="lead">Jede Typologie folgt ihrer Nutzung: das Werk ist geschlossen, der Park durchlässig, der Wald löst die Häuser auf. Der Bahnhofsplatz liegt jetzt im Osten von A.1, gerahmt und mit einem Tor zum Eingangsplatz.</p>
+<div class="zahlen">
+<div><b>1.625</b><span>Wohnungen</span></div>
+<div><b>ca. 3.100</b><span>Einwohner*innen</span></div>
+<div><b>GFZ 1.98</b><span>netto auf 10.7 ha Baufeldern</span></div>
+<div><b>2.4 km</b><span>Loop: ein Weg verbindet alle Orte</span></div>
+</div>
+<h3>WAS NEU IST</h3>
+<ul class="kurz">
+<li>Bahnhofsplatz nach Osten gerückt, von Markthalle, Arkade und Turm gerahmt; ein 20-m-Tor führt über den Teppich zum Eingangsplatz.</li>
+<li>Morph vom geschlossenen Werk (Q1) über den Park (Q2) zum Wald (Q3); der Wald wandert über die Komturstraße bis zum Ufer.</li>
+<li>Westachse bis zur Germaniastraße verlängert; neues Feld 2.5 füllt die Mitte von Q2, Feld 1.5 reicht bis an die Achse.</li>
+<li>Kanal: Terrassen parallel zum Wasser statt tiefer Finger.</li>
+<li>Alle Blätter quer, Piktos statt Tabellen.</li>
+</ul>
+<div class="dl"><a href="konzept1_stand3_blaetter.pdf" download>Blätter 1 + 2 als PDF (maßstäblich)</a><a href="konzept1_stand3.dxf" download>DXF für Vectorworks</a><a href="konzept1_stand3_3d.zip" download>3D-Modell FBX + OBJ</a></div>
+</div></div>
+<div class="wrap breit"><figure><img src="web/blatt2.jpg" alt="Blatt 2 quer 130 × 70 cm: Regelplan und Hauptplatz 1:1000, Regelwerk- und Hof-Piktos, Schnitte 1:500" loading="lazy"><figcaption>Blatt 2 · quer 130 × 70 cm · zwei Vertiefungen 1:1000, Regelwerk, Höfe und Grünraum, Schnitte 1:500</figcaption></figure></div>
+</section>
+
+<section class="band" id="plaene"><div class="wrap">
+<h2>Pläne</h2>
+<div class="zwei">
+<figure><img src="web/lageplan.jpg" alt="Lageplan 1:2000 nur mit Baufeldern, Baulinien durchgezogen, Baugrenzen gestrichelt, Loop in Altrosa" loading="lazy"><figcaption>Plan 01 · Lageplan 1:2000 · nur Baufelder: Baulinie durchgezogen, Baugrenze gestrichelt</figcaption></figure>
+<div>
+<figure><img src="web/regelplan.jpg" alt="Regelplan 1:1000 Ankunft und Werk mit Zonen und Regelmarken R1 bis R6" loading="lazy"><figcaption>Plan 02 · Regelplan Ankunft und Werk 1:1000 · R1–R6 verweisen auf die Regel-Piktos</figcaption></figure>
+<figure class="breit"><img src="web/hauptplatz.jpg" alt="Vertiefung Hauptplatz 1:1000 mit Staffage und Zonen öffentlich, halböffentlich, privat" loading="lazy"><figcaption>Plan 03 · Hauptplatz, Park und Gärten 1:1000 · öffentlich weiß, halböffentlich rosa, privat salbei</figcaption></figure>
+</div></div>
+<figure class="breit"><img src="web/schnitte.jpg" alt="Schnitt A–A durch Bahnhof, Platz und Tor; Schnitt B–B durch Villen, Hauptplatz und Gartenhof" loading="lazy"><figcaption>Schnitte A–A und B–B · M 1:500 · geschnitten schwarz, Ansicht dahinter weiß</figcaption></figure>
+</div></section>
+
+<section class="band" id="piktos"><div class="wrap reihe">
+<h2>Piktos im Designrahmen</h2>
+<p class="lead">Fünf Serien zu je sechs Kacheln, alle als SVG zum Weiterbearbeiten. Serie E deckt die Pflicht-Piktos der Auslobung ab: Dichte, Geschossigkeit, Höhe, Material, Gestaltung.</p>
+<div class="jetzt"><b>Empfehlung für Höfe:</b> B2 Süden offen · B5 Schwelle · D5 Gartenhof.<br><b>Empfehlung für Grünraum:</b> A2 Wald wandert · A4 Wasserader · D4 Waldlichtung.<br><span class="mut">Grund: diese sechs erklären zusammen den Morph vom Hof zum Wald, ohne sich zu wiederholen.</span></div>
+<figure><img src="web/pikto_A.jpg" alt="Serie A: Morph, Wald wandert, Loop, Wasserader, Erschließung, Kultur Ost" loading="lazy"><figcaption>A · Das Areal in sechs Bildern</figcaption></figure>
+<figure><img src="web/pikto_C.jpg" alt="Serie C: Axonometrien der sechs Typologien mit GFZ" loading="lazy"><figcaption>C · Sechs Typologien aus dem echten Modell, je mit GFZ</figcaption></figure>
+<figure><img src="web/pikto_B.jpg" alt="Serie B: Baulinie, Süden offen, Durchwegung, Höhe folgt Raumbreite, Schwelle, Wasser im Hof" loading="lazy"><figcaption>B · Regelwerk Baufeld</figcaption></figure>
+<figure><img src="web/pikto_D.jpg" alt="Serie D: Ankunftshof, Werkdach, Villengarten, Waldlichtung, Gartenhof, Uferterrasse" loading="lazy"><figcaption>D · Höfe und Grünraum</figcaption></figure>
+<figure><img src="web/pikto_E.jpg" alt="Serie E: Dichte, Geschossigkeit, Höhe, Material, Gestaltung, Mobilität" loading="lazy"><figcaption>E · Dichte, Höhe, Material (Pflicht-Piktos)</figcaption></figure>
+</div></section>
+
+<section class="band" id="regelwerk"><div class="wrap zwei">
+<div>
+<h2>Regelwerk Areal</h2>
+<ul class="kurz">
+<li><b>Morph:</b> je weiter vom Bahnhof, desto offener und grüner – geschlossen (Q1), durchlässig (Q2), aufgelöst (Q3).</li>
+<li><b>Hochpunkt:</b> nur ein Turm (XIV) am Bahnhof; sonst höchstens VII Geschosse, im Wald III–IV.</li>
+<li><b>Loop:</b> öffentlicher Weg, 4 m breit, nie durch Häuser, verbindet Bahnhofsplatz, Schulpark, Hauptplatz, Gartenplatz, Waldbrücke, Badebucht.</li>
+<li><b>Wasser:</b> Dach- und Hofwasser fließt sichtbar in der Wasserader zum Kanal.</li>
+<li><b>Parken:</b> 0,3 Stellplätze je Wohnung in Garagen an Komtur-, Germania- und Westachse; innen autofrei.</li>
+</ul>
+</div>
+<div>
+<h2>Regelwerk Baufeld</h2>
+<ul class="kurz">
+<li><b>Baulinie</b> an Achsen, Plätzen und Parks: das Haus steht auf der Feldgrenze. Sonst Baugrenze: zurückspringen erlaubt.</li>
+<li><b>Süden offen:</b> Nordseite höher, Hof zur Sonne; Abstand 0,4 H nach BauO Bln.</li>
+<li><b>Durchwegung:</b> Tore im Erdgeschoss alle 60–80 m verbinden Hof, Weg und Loop.</li>
+<li><b>Schwelle statt Zaun:</b> öffentlich – halböffentlich – 3 m privater Streifen mit Hecke.</li>
+<li><b>Funktion zuerst:</b> Werkhallen füllen das Feld bis zur Baulinie, Wohnriegel stehen auf dem Gartendach; Villen halten 14 m Abstand; Waldhäuser stehen in Gruppen um eine Lichtung.</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band" id="modell"><div class="wrap">
+<h2>3D-Modell und Perspektiven</h2>
+<p class="lead">Diagrammatisch statt fotorealistisch: weiße Volumen, schwarze Linien, Farben nur aus dem Designsystem. Altrosa zeigt den Loop, Aqua die Wasserader.</p>
+<figure><img src="web/k3_luft.jpg" alt="Axonometrie des Quartiers von Süden: weiße Volumen, Loop in Altrosa, Wald in Oliv, Blattdach am Bahnhof" loading="lazy"><figcaption>Axonometrie von Süden · Grundlage für Blatt 1</figcaption></figure>
+<div class="bilder breit" id="bilderliste"></div>
+<p class="mut">Download: <a href="konzept1_stand3_3d.zip">FBX + OBJ</a> (Bebauung, Kontext, Freiraum, Station, Bäume getrennt) · <a href="konzept1_stand3.dxf">DXF</a> mit Höhen (Dachriegel mit Unterkante auf dem Hallendach).</p>
+</div></section>
+
+<section class="band" id="nacharbeit"><div class="wrap">
+<h2>Nacharbeit: so werden die Perspektiven wettbewerbsreif</h2>
+<ol class="kurz">
+<li>Render als Ebene in Photoshop öffnen, Hintergrund Papier #FEFEFD.</li>
+<li>Menschen als flache Silhouetten in Anthrazit 60 % setzen, 15–25 je Bild, keine Freisteller in Farbe.</li>
+<li>Bäume: Kronen behalten oder durch gezeichnete Kronen in Salbei 60 % ersetzen; Stämme als einfache Linie.</li>
+<li>Nur Designsystem-Farben: Altrosa für den Loop, Aqua fürs Wasser, Sand für Plätze. Kein Himmelverlauf, kein Glow, keine Sonne.</li>
+<li>Optional KI: Prompt unten kopieren; danach Linien mit der Linien-Ebene des Renders wieder überlagern.</li>
+</ol>
+</div></section>
+
+<section class="band" id="fragen"><div class="wrap">
+<h2>Offene Fragen an euch</h2>
+<ul class="kurz">
+<li><b>Format:</b> Die Skizze der Auslobung zeigt die Blätter hochkant. Ihr wollt quer – bitte einmal mit dem Lehrstuhl bestätigen.</li>
+<li><b>Badebucht:</b> Die Bucht schneidet ins Ufer. Gehört dieser Streifen zum Plangebiet?</li>
+<li><b>Dichte Q3:</b> GFZ 0,6 im Wald ist bewusst niedrig. Reicht das, oder sollen mehr Waldtürme rein?</li>
+<li><b>Vorbild:</b> Das Ecovillage Hannover wurde nie gebaut (Insolvenz 2024). Gebautes Vorbild mit gleicher Idee: Oberbillwerder Hamburg.</li>
+</ul>
+</div></section>
+
+<script>
+{
+const B=[
+["bahnhofsplatz","Bahnhofsplatz durchs Tor","Keep the exact geometry, camera and line drawing. Restrained architectural competition sketch: thin black ink lines, white volumes, flat pale sand paving, a flat dusty-pink path, a narrow aqua water channel, pale sage tree crowns. Add 20 people as flat grey silhouettes. No photorealism, no sky gradient, no glow, no watercolour bleed."],
+["hauptplatz","Hauptplatz im Park","Keep the exact geometry, camera and line drawing. Diagrammatic architectural sketch: thin ink lines, white villas, flat sage lawn, a narrow aqua stream, pale sage tree crowns, a few benches. Add people as flat grey silhouettes sitting by the stream. Flat colours only, no sky gradient, no glow."],
+["waldhaeuser","Waldhäuser in der Lichtung","Keep the exact geometry, camera and line drawing. Diagrammatic sketch: white timber houses as simple volumes among many pale sage tree crowns, a dusty-pink path through a clearing, people as flat grey silhouettes. Flat colours, thin ink lines, no photorealism."]];
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const box=document.getElementById("bilderliste");
+box.innerHTML=B.map(([n,t,p],i)=>`<figure><img src="web/k3_${n}.jpg" alt="${esc(t)}" loading="lazy"><figcaption>${esc(t)}</figcaption><div class="prompt" id="p${i}">${esc(p)}</div><button class="copy" data-i="${i}" type="button">Prompt kopieren</button></figure>`).join("");
+box.addEventListener("click",async e=>{const b=e.target.closest("button.copy");if(!b)return;const t=document.getElementById("p"+b.dataset.i).textContent;
+try{await navigator.clipboard.writeText(t);b.textContent="Kopiert"}catch(_){b.textContent="Bitte markieren und kopieren"}setTimeout(()=>b.textContent="Prompt kopieren",1800)});
+}
+</script>
+</body>
+</html>

@@ -76,6 +76,7 @@ def ankunft_a1(P):
     if not kern.is_empty:
         hs.append(H(kern, 2, "markthalle", "publikum", "A1W"))
     sued = P.intersection(LineString([ST.w(77, -175), ST.w(-8, v_g(-8))]).buffer(13, cap_style=2)).difference(west).difference(platz.buffer(-0.2))
+    sued = sued.difference(lokal([(16, -400), (36, -400), (36, 0), (16, 0)]))      # Tor 20 m: Bahnhofsplatz – Teppich – Eingangsplatz
     ost = P.intersection(LineString([ST.w(47, -99), ST.w(59, -115), ST.w(77, -175)]).buffer(13, cap_style=2, join_style=2)).difference(west)
     turm = platziere(P, 21, 21, -26, Point(*ST.w(70, -168)))
     for geo, g, typ in ((sued.difference(ost).difference(turm), 7, "rand"), (ost.difference(turm), 8, "scheibe")):

@@ -98,7 +98,7 @@ _garten = [g for n, g in PL.PARKS if n == "Grün 4"][0].representative_point()
 LOOP = LineString(glatt([(_bp.x, _bp.y), ST.w(-70, -92), (391104, 5813950), (391096, 5813860), (391098, 5813770), (_park1.x, _park1.y),
                          (391205, 5813650), (_haupt.x, _haupt.y), (391175, 5813470), (391150, 5813395), (391215, 5813330),
                          (391305, 5813318), (391350, 5813300), (U.BUCHT.centroid.x, U.BUCHT.centroid.y + 4), (391520, 5813232),
-                         (391500, 5813330), (391492, 5813470), (_garten.x, _garten.y), (391395, 5813760), (_ep.x, _ep.y), (_bp.x, _bp.y)], 3))
+                         (391500, 5813330), (391492, 5813470), (_garten.x, _garten.y), (391345, 5813612), (391352, 5813740), (391368, 5813838), (_ep.x, _ep.y), (_bp.x, _bp.y)], 3))
 ORTE = {"Bahnhofsplatz": _bp, "Schulpark": _park1, "Hauptplatz": _haupt, "Gartenplatz": _garten,
         "Waldbrücke": WALDBRUECKE.centroid, "Badebucht": U.BUCHT.centroid}
 
