@@ -51,6 +51,14 @@ Ergebnisse in `konzept1/out3/` (Blatt 1 quer 130 × 90, Blatt 2 quer 130 × 70, 
 Kennwerte: GFZ 1,98 netto, ca. 1.625 WE, ca. 3.100 EW, Loop 2,4 km. Typologien: A Platzrahmen + Turm XIV, Q1 Werkhallen + Dachriegel,
 Q2 Villen im Park, Q3 Waldhäuser, Q4 Windradhöfe, Q5 Terrassen parallel zum Kanal.
 
+## Konzept I, Stand 4 (28.11. nachts) – aktueller Stand
+Feedback: Höfe raus (kommen in Konzept II), Grünraum-Qualität je Quartier, Regelwerk sichtbar in Baufeld/Zwischenraum/Freiraum/Erschließung,
+Entstehungs-Pikto, Schnitt B–B neu, Station überarbeiten, Perspektiven skizzenhafter, 3D als DWG/3DM/Blend, Piktos für Illustrator.
+Neu: Q4 Gartenzeilen (Parzellen), Schule auf der Halle (1.1), Lotusblatt-Station mit Stiel (`station.py` ADERN/STIEL), `piktos4.py`
+(A, B Regelwerk, C, D Grünräume, E, F Entstehung + Illustrator-Kacheln in `out4/pikto_ai/`), `export_3dm.py` (Rhino), `skizze4.py`
+(Schraffur/Papier), Blender `--k3 --skizze`. Ergebnisse in `konzept1/out4/`. Seite: https://claude.ai/artifact/ViZQaTssa8by6ohCvEHArL
+DWG: nicht direkt erzeugbar (LibreDWG-Build blockiert) – 3DM/DXF in Rhino/AutoCAD/Vectorworks als DWG speichern.
+
 ## Skripte (Reihenfolge)
 1. `entwurf.py` Gerüst (Adern, Baufelder, Phasen) aus `daten/` (Geoportal Berlin, EPSG:25833)
 2. `varianten.py` V1–V5 · `varianten2.py` V6–V8 · `nutzungen.py` Nutzungen · `typologien.py` S1–S6
