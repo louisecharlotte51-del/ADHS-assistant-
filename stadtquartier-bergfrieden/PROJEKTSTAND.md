@@ -85,7 +85,7 @@ Konzeptname: „Herzkreislauf“. Sie will: Bebauung prüfen (nichts Gravierende
 kleinere Retentionsbecken?, Piktos dazu.
 - Screenshots: `konzept1/stand5/screens/IMG_7958–7965.png`. Reihenfolge: `stand5_einlesen.py` (Einpassung über Bestand, Häuser = Füllung 255,
   Felder 254) → `stand5_pruefung.py` (Abstände, Dichte, Kaltluft, Regen) → `stand5_vorschlag.py` → `piktos5.py` (K Kreislauf, W Wasser, S Sonder).
-- Ergebnisse `konzept1/out5/` + `konzept1/STAND5_vorschlaege.md`. Seite: siehe unten (Stand 5).
+- Ergebnisse `konzept1/out5/` + `konzept1/STAND5_vorschlaege.md`. Seite: https://claude.ai/artifact/9EEWnDMia6fWy4vc6KdQhm
 - Kernaussagen: Kaltluft 29–31 m ✓; ca. 1.900 WE Q1–Q4 (Geschosse ANGENOMMEN); 28 Abstandsstellen (Block-Ecken 1.2/1.4, Wald, 4.1/4.2);
   Regen: Q2 +292 m³, A −236, Q1 −190, Q4 −103, Q3 −96 → Wasserplatz, 4 Hof-Regengärten, Waldtümpel, Gartenteich.
 - Offen an die Nutzerin: Geschosse bestätigen, DXF/DWG-Export aus Vectorworks, braunes Objekt in 2.1?
