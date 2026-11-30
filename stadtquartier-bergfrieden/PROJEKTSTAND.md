@@ -1,6 +1,6 @@
 # Projektstand Gartenquartier Bergfrieden (Übergabe für neue Sitzungen)
 
-Stand: 28.11.2026 · Branch `claude/stoic-fermat-pe2j98` · Sprache: Deutsch, ADHS-Format (kurz, nummeriert, erster Satz = nächste Aktion)
+Stand: 30.11.2026 · Branch `claude/stoic-fermat-pe2j98` · Sprache: Deutsch, ADHS-Format (kurz, nummeriert, erster Satz = nächste Aktion)
 
 ## Aufgabe
 Entwurfsstudie neues Stadtquartier auf der Kleingartenkolonie Bergfrieden (Berlin-Tempelhof, südl. Tempelhofer Feld) bis zum Teltowkanal.
@@ -58,6 +58,18 @@ Neu: Q4 Gartenzeilen (Parzellen), Schule auf der Halle (1.1), Lotusblatt-Station
 (A, B Regelwerk, C, D Grünräume, E, F Entstehung + Illustrator-Kacheln in `out4/pikto_ai/`), `export_3dm.py` (Rhino), `skizze4.py`
 (Schraffur/Papier), Blender `--k3 --skizze`. Ergebnisse in `konzept1/out4/`. Seite: https://claude.ai/artifact/ViZQaTssa8by6ohCvEHArL
 DWG: nicht direkt erzeugbar (LibreDWG-Build blockiert) – 3DM/DXF in Rhino/AutoCAD/Vectorworks als DWG speichern.
+Weitere Dateien Stand 4: `export_dxf3d.py` (DXF 2D + 3D-Mesh), `export_plan_dxf.py` (DXF mit Füllungen wie Lageplan),
+`werkzeuge/svg_pdf.js` (SVG-Blatt → maßstäbliches PDF: `node werkzeuge/svg_pdf.js out4 out4/blatt1_quer_130x90.svg`),
+`werkzeuge/shot2.js` (SVG → PNG-Vorschau).
+
+## Letzter Stand (30.11.) – hier weitermachen
+- `konzept1/CHECKLISTE_baufelder_typologien.md`: 45 Prüfpunkte (gestalterisch/logisch/rechtlich) aus der Drive-„Literaturzusammenfassung“
+  (Ordner Südring-Tempelhof Next → Literatur), je Punkt Quelle + „bei uns ✓/⚠“.
+- Offene ⚠ (Top 5): Kaltluft – Q5-Terrassen/Q1-Dachriegel nicht quer zur Wasserader; Fugen Z1 an Wald/Feld (kein „Korridorgrün“);
+  Hauptplatz-Breite vs. Randhöhe (1–2 × H); Pikto „trocken / nach Starkregen“; Gastgeber + Regendach im Park/Wald.
+- Angebotener nächster Schritt: im Modell nachmessen, ob die Q5-Terrassen auf Linie der Wasserader eine Lücke lassen (~15 Min).
+- PR #18 (Branch → main): Cloudflare-„Workers Builds“ scheitert seit PR #16, nicht durch diese Dateien; einmal kommentiert, Check-ins gestoppt.
+- Abgabe: Upload Do 03.12.2026 22:00, Wettbewerb Sa 05.12. Hannover. Blätter quer: 1 = 130 × 90, 2 = 130 × 70.
 
 ## Skripte (Reihenfolge)
 1. `entwurf.py` Gerüst (Adern, Baufelder, Phasen) aus `daten/` (Geoportal Berlin, EPSG:25833)
