@@ -325,8 +325,111 @@ def s6():
     return o
 
 
+# ---------------------------------------------------------------- Serie N: Treffpunkt am Quartiersplatz (Ansichten)
+BODEN, EG_PX, OG_PX = 246, 34, 25                              # Bodenlinie, Geschosshöhen in px (≈ 8 px/m)
+
+
+def mensch(x, gross=True):
+    h = 17 if gross else 11
+    return kreis(x, BODEN - h - 3, 3 if gross else 2.2, C["anthrazit"]) + linie([(x, BODEN), (x, BODEN - h)], C["anthrazit"], 2.2 if gross else 1.6, cap="round")
+
+
+def ansicht(farben, beschriftung, x0=22, breite=150, extra=""):
+    """Haus in Ansicht: farben = Füllung je Geschoss von unten (None = Wohnen weiß); beschriftung = [(Geschoss, Text)] rechts."""
+    o = linie([(0, BODEN), (300, BODEN)], C["olivdunkel"], 1.5) + geo(box(0, BODEN, 300, 300), C["salbeihell"])
+    y = BODEN
+    for i, f in enumerate(farben):
+        h = EG_PX if i == 0 else OG_PX
+        o += geo(box(x0, y - h, x0 + breite, y), f or C["weiss"], C["schwarz"], 1.3)
+        if i == 0:
+            for k in range(4):
+                xx = x0 + 8 + k * (breite - 16) / 4
+                o += geo(box(xx + 2, y - h + 5, xx + (breite - 16) / 4 - 2, y), C["weiss"], C["schwarz"], 0.8)
+        else:
+            for k in range(6):
+                xx = x0 + 10 + k * (breite - 20) / 6
+                o += geo(box(xx + 4, y - h + 5, xx + (breite - 20) / 6 - 4, y - 4), C["weiss"], C["grau60"], 0.7)
+        y -= h
+    o += geo(box(x0 - 4, y - 4, x0 + breite + 4, y), C["salbei"], C["olivdunkel"], 0.8)        # Gründach
+    for g, t in beschriftung:
+        yy = BODEN - (EG_PX / 2 if g == 0 else EG_PX + (g - 0.5) * OG_PX) + 4
+        o += linie([(x0 + breite + 3, yy - 4), (x0 + breite + 12, yy - 4)], C["anthrazit"], 0.8) + text(x0 + breite + 15, yy, t, 10.5, C["schwarz"])
+    o += mensch(x0 + breite * 0.3) + mensch(x0 + breite * 0.42, False) + mensch(10, False)
+    return o + extra
+
+
+W5 = [None] * 4
+
+
+def n1():
+    return ansicht([C["ocker"], C["aquahell"], C["aquahell"]] + [None] * 2, [(0, "Markthalle, Café"), (1, "Ärzte, Apotheke"), (2, "Physio"), (4, "Wohnen")],
+                   extra=geo(Polygon([(22, BODEN - 34), (172, BODEN - 34), (178, BODEN - 24), (16, BODEN - 24)]), C["ocker"], C["schwarz"], 0.8))
+
+
+def n2():
+    return ansicht([C["rosahell"], C["rosasehrhell"]] + [None] * 3, [(0, "Café, Saal, Küche"), (1, "Repair-Café"), (3, "Wohnen")])
+
+
+def n3():
+    return ansicht([C["salbei"], C["salbei"]] + [None] * 3, [(0, "Bibliothek"), (1, "Musikschule"), (3, "Wohnen Azubis")])
+
+
+def n4():
+    zaun = "".join(linie([(x, BODEN), (x, BODEN - 9)], C["olivdunkel"], 1) for x in range(190, 262, 6)) + linie([(190, BODEN - 6), (260, BODEN - 6)], C["olivdunkel"], 1)
+    return ansicht([C["salbeihell"]] + W5, [(0, "Kita"), (3, "Wohnen")], breite=140,
+                   extra=zaun + text(225, BODEN + 22, "Kita-Garten", 10.5, C["schwarz"], anchor="middle") + mensch(205, False) + mensch(218, False))
+
+
+def n5():
+    return ansicht([C["sandhell"]] + W5, [(0, "Pflege-WG"), (2, "Wohnen alt + jung")])
+
+
+def n6():
+    o = linie([(0, BODEN), (300, BODEN)], C["olivdunkel"], 1.5) + geo(box(0, BODEN, 300, 300), C["salbeihell"])
+    o += geo(box(60, BODEN - 30, 150, BODEN), C["rosasehrhell"], C["schwarz"], 1.3)
+    o += geo(Polygon([(40, BODEN - 30), (170, BODEN - 30), (160, BODEN - 38), (50, BODEN - 38)]), C["weiss"], C["schwarz"], 1.3)
+    o += geo(box(150, BODEN - 3, 230, BODEN), C["sand"], C["anthrazit"], 0.8)
+    for x in (168, 200):
+        o += geo(box(x - 9, BODEN - 13, x + 9, BODEN - 11), C["weiss"], C["anthrazit"], 0.8) + linie([(x, BODEN - 11), (x, BODEN - 3)], C["anthrazit"], 1)
+    o += geo(Polygon([(230, BODEN), (300, BODEN), (300, BODEN + 16), (240, BODEN + 16)]), C["aqua"], C["petrol"], 0.8)
+    o += mensch(176) + mensch(192, False) + mensch(110)
+    o += text(105, BODEN - 50, "Kiosk + WC", 11, C["schwarz"], weight="bold", anchor="middle") + text(265, BODEN + 32, "Teich", 10.5, C["petrol"], anchor="middle")
+    return o
+
+
+def t1():
+    """Gewerbehof Q1 im Schnitt: EG 18 m Gewerbe, darüber Wohnen 3 m schmaler, Terrasse zum Hof."""
+    s = 7                                                      # px je m
+    x0, b = 70, 18 * s
+    o = geo(box(0, BODEN, 300, 300), C["sand"]) + linie([(0, BODEN), (300, BODEN)], C["olivdunkel"], 1.5)
+    o += geo(box(x0, BODEN - 4.2 * s, x0 + b, BODEN), C["grau05"], C["schwarz"], 1.5)
+    y = BODEN - 4.2 * s
+    for i in range(5):
+        o += geo(box(x0, y - 3.1 * s, x0 + b - 3 * s, y), C["weiss"], C["schwarz"], 1.2)
+        y -= 3.1 * s
+    o += geo(box(x0 - 3, y - 4, x0 + b - 3 * s + 3, y), C["salbei"], C["olivdunkel"], 0.8)
+    o += geo(box(x0 + b - 3 * s, BODEN - 4.2 * s - 3, x0 + b, BODEN - 4.2 * s), C["salbei"], C["olivdunkel"], 0.8)
+    o += text(x0 + b / 2, BODEN - 12, "Gewerbe", 11, C["schwarz"], weight="bold", anchor="middle")
+    o += text(x0 + (b - 3 * s) / 2, BODEN - 4.2 * s - 30, "Wohnen", 11, C["schwarz"], weight="bold", anchor="middle")
+    for (a, z, yy, t) in ((x0, x0 + b, BODEN + 16, "18 m"), (x0, x0 + b - 3 * s, y - 14, "15 m"), (x0 + b - 3 * s, x0 + b, BODEN - 4.2 * s - 12, "3 m")):
+        o += linie([(a, yy), (z, yy)], C["anthrazit"], 0.8) + linie([(a, yy - 4), (a, yy + 4)], C["anthrazit"], 0.8) + linie([(z, yy - 4), (z, yy + 4)], C["anthrazit"], 0.8)
+        o += text((a + z) / 2, yy - 4, t, 10.5, C["schwarz"], anchor="middle")
+    o += text(30, BODEN + 34, "Straße", 10.5, C["anthrazit"], anchor="middle") + text(250, BODEN + 34, "Hof", 10.5, C["anthrazit"], anchor="middle")
+    o += baum(28, BODEN - 40, 16) + linie([(28, BODEN), (28, BODEN - 26)], C["olivdunkel"], 2)
+    o += geo(affinity.scale(Point(255, BODEN + 4).buffer(16), 1.4, 0.35), C["aqua"], C["petrol"], 0.8) + mensch(225) + mensch(48, False)
+    return o
+
+
 def main():
-    out = [P4.serie("pikto_K_kreislauf.svg", "Herzkreislauf", "Das Quartier funktioniert wie ein Körper", [
+    P4.ai_kachel("T", 1, "T1 Gewerbehof Q1", "EG 16–18 m Gewerbe, oben 3 m schmaler: Terrasse zum Hof.", t1())
+    out = [P4.serie("pikto_N_treffpunkt.svg", "Treffpunkt am Quartiersplatz", "Unten öffentlich, oben Wohnen – Vorschlag für 2.1 und 2.2", [
+        ("N1 Markthaus", "Markthalle und Café unten, Ärzte darüber.", n1()),
+        ("N2 Quartiershaus", "Saal, Café und Werkstatt für die Nachbarschaft.", n2()),
+        ("N3 Lernhaus", "Bibliothek und Musikschule am Weg zum Platz.", n3()),
+        ("N4 Kita im Park", "Garten im Feld, Ausgang direkt in den Park.", n4()),
+        ("N5 Generationenhaus", "Pflege-WG unten, Familien und Ältere darüber.", n5()),
+        ("N6 Kiosk am Teich", "Klein und offen: Kiosk, WC, Terrasse.", n6())], "N")]
+    out += [P4.serie("pikto_K_kreislauf.svg", "Herzkreislauf", "Das Quartier funktioniert wie ein Körper", [
         ("K1 Herz", "Der Quartiersplatz: alle Wege laufen hier zusammen.", k1()),
         ("K2 Lunge", "Vom Feld kommen Frischluft und Menschen.", k2()),
         ("K3 Arterien", "Wege bringen Menschen in jedes Quartier.", k3()),

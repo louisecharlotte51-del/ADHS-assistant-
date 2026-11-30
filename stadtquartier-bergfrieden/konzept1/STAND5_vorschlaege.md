@@ -3,27 +3,38 @@
 **Erst ansehen:** `out5/vorschlagsplan.png` (dein Plan + eine Ebene mit Vorschlägen; dein Entwurf ist unverändert).
 
 Grundlage: deine 8 Screenshots (`stand5/screens/`). Die Screenshots sind auf meine Plan-DXF eingepasst (die bekannten Bestandsgebäude decken sich, ca. 0,3–0,7 m pro Pixel).
-Höhen kann ich aus Bildern nicht lesen → Geschosse sind **Annahmen**: Q1 5 G (1.1/1.3/1.5) und 7 G (1.2/1.4), Q2 5 G, Q3 und Q4 4 G.
+**Update 30.11. nachmittags:** Geschosse jetzt mit deinen roten Zahlen (IMG_7978): 1.4 Süd 5 und 6 G, Waldhäuser 3 und 4 G.
+Sonst: Q1 6 G, Q2 5 G, Q3 3 G (große Häuser 4 G), Q4 4 G, Anbauten 2 G (`stand5/geschosse.json`).
+Q1 als Gewerbehof: EG volle Tiefe (gemessen 15–19 m) = Gewerbe, Obergeschosse 3 m schmaler = Wohnen (Pikto T1).
+Die umrandeten Quadrate im Wald (aus meiner alten DXF) zählen jetzt als Waldhäuser mit.
 
 ## 1 Prüfung deiner Bebauung (nichts geändert)
 
 | Thema | Ergebnis | Bewertung |
 |---|---|---|
-| Kaltluftschneise Komturstraße + Ader | 29–31 m frei zwischen 2.2 und 4.2 | ✓ passt (20–30 m reichen) |
-| Dichte Q1 Blöcke | 16 Häuser, GRZ 0,41, GFZ 2,46, ca. 1.070 WE | ✓ dicht, wie gewollt |
-| Dichte Q2 Park | 8 Häuser, GRZ 0,37, GFZ 1,87, ca. 275 WE | ✓ |
-| Dichte Q3 Wald | 10 Häuser, GRZ 0,25, GFZ 0,99, ca. 190 WE | ✓ locker |
-| Dichte Q4 Gartenstadt | 15 Häuser, GFZ 1,93, ca. 380 WE | ✓ (bezogen auf die Stand-4-Felder, dein Q4 ist größer) |
-| Summe Q1–Q4 | ca. 1.900 WE (ohne Bahnhof A und Q5) | mehr als Stand 4 (1.476 inkl. A + Q5) |
-| Abstandsflächen 0,4 H (BauO Bln §6) | 28 Stellen knapper als 0,4 H + 0,4 H | ⚠ prüfen, siehe unten |
+| Kaltluftschneise Komturstraße + Ader | 29–37 m frei zwischen 2.2 und 4.2 | ✓ passt |
+| Q1 Gewerbehöfe | 16 Häuser, 5/6 G, GRZ 0,41, GFZ 2,03, ca. 15.900 m² Gewerbe im EG, ca. 710 WE | ✓ |
+| Q2 Park | 6 Häuser, 5 G, GFZ 1,83, ca. 270 WE | ✓ |
+| Q3 Wald | 18 Häuser, 3/4 G, GFZ 1,14, ca. 220 WE | ✓ locker |
+| Q4 Gartenstadt | 15 Häuser, 4 G, GFZ 1,93, ca. 380 WE | ✓ (bezogen auf die Stand-4-Felder) |
+| Summe Q1–Q4 | ca. 1.570 WE + 15.900 m² Gewerbe | ohne Bahnhof A und Q5 |
+| Abstandsflächen 0,4 H (BauO Bln §6) | 35 Stellen knapper als 0,4 H + 0,4 H | ⚠ prüfen |
 
-Die 7 deutlichsten Stellen (Abstand / nötig):
-1. **1.2** Block-Ecke 5,7 m / 18,2 m · **1.4** Block-Ecke 7,2 m / 18,2 m → Ecke entweder schließen (zusammenbauen) oder weiter öffnen.
-2. **2.1/2.5 West** 3,3 m / 13,3 m → zusammenbauen oder auseinanderrücken.
-3. **3.1** 5,6 m und **3.2** 5,1 m / 10,8 m → Waldhäuser auf 3 G (dann 8,3 m nötig) oder paarweise koppeln.
-4. **4.2** 5,0 m und **4.1** 6,4 m / 10,8 m → die zwei kleinen Häuser in 4.2 zu einer Zeile verbinden.
+Die deutlichsten Stellen:
+1. **1.1, 1.2, 1.4, 1.5** Block-Ecken 5,7–8,3 m, nötig 15,8 m (6 G) → Ecke schließen oder weiter öffnen. Der Rücksprung oben hilft auf der Hofseite.
+2. **3.1** 12 Stellen zwischen den kleinen Waldhäusern (3 G brauchen 8,3 m) → paarweise koppeln oder Gruppen lockern.
+3. **4.2** 5,0 m und **4.1** 6,4 m → die zwei kleinen Häuser in 4.2 zu einer Zeile verbinden.
 
-Hinweis: Die Prüfung misst den kürzesten Abstand. An offenen Ecken stehen die Wände oft nicht gegenüber – dann ist es weniger schlimm. Rechne es in Vectorworks mit den echten Höhen nach.
+Hinweis: Gemessen wird der kürzeste Abstand. An offenen Ecken stehen die Wände oft nicht gegenüber – dann ist es weniger schlimm.
+
+## 1b Treffpunkt am Quartiersplatz: Nutzungen für 2.1 und 2.2 (Plan `out5/nutzung_q2.png`, Piktos N)
+Unten öffentlich, oben Wohnen. Ein Angebot zum Auswählen:
+- **N1 Markthaus (2.2 Ost, an der Komturstraße):** EG Markthalle, Bäckerei, Café mit Terrasse in der Sonne; 1.–2. OG Ärzte, Apotheke, Physio.
+- **N2 Quartiershaus (2.2 West):** EG Nachbarschaftscafé, Saal, Mietküche; 1. OG Repair-Café, Werkstätten, Coworking.
+- **N3 Lernhaus (2.1 Nord):** EG + 1. OG Stadtteilbibliothek, Musikschule, Lernräume; darüber Wohnen für Azubis/Studierende.
+- **N4 Kita im Park (2.1 Mitte, zwei Häuser):** Kita + Familienzentrum, Gärten im geschützten Feld.
+- **N5 Generationenhaus (2.1 West):** EG Pflege-WG und Tagespflege; darüber Ältere und Familien.
+- **N6 Kiosk am Teich (dein braunes Objekt):** Kiosk, Terrasse, öffentliches WC.
 
 ## 2 Regenwasser: braucht es kleinere Becken? → Ja, 4 Stellen
 
@@ -60,9 +71,10 @@ Herz = Quartiersplatz · Lunge = Feld + Bahnhof · Arterien = Wege · Kapillaren
 ## Dateien
 - `out5/vorschlagsplan.svg` / `.png` – Ebenen „Plan_Nutzerin“, „Pruefung“, „Vorschlaege“, „Legende“ (in Illustrator getrennt bearbeitbar)
 - `out5/pikto/pikto_K_kreislauf.svg`, `pikto_W_wasser.svg`, `pikto_S_sonderflaechen.svg` + Einzelkacheln für Illustrator in `out5/pikto_ai/K|W|S/`
-- Skripte: `stand5_einlesen.py` → `stand5_pruefung.py` → `stand5_vorschlag.py` → `piktos5.py`
+- `out5/nutzung_q2.svg` / `.png` – Nutzungsplan 2.1/2.2 · Piktos `pikto_N_treffpunkt.svg`, Einzelkachel `pikto_ai/T/T1_Gewerbehof_Q1.svg`
+- Skripte: `stand5_einlesen.py` → `stand5_pruefung.py` → `stand5_vorschlag.py` → `stand5_nutzung.py` → `piktos5.py` → `stand5_seite.py`
 
 ## Offen (an dich)
-1. Stimmen die Geschosse (Q1 5/7, Q2 5, Q3 + Q4 4)? Sonst rechne ich Prüfung und WE neu.
-2. Export aus Vectorworks als DXF/DWG → dann zeichne ich die Vorschläge exakt in deine Geometrie statt auf Screenshots.
-3. Was ist das braune Objekt in 2.1 (mit den Kreisen)?
+1. Q1: Stimmen 6 Geschosse für alle Blöcke außer 1.4 Süd?
+2. Treffpunkt: Welche von N1–N6 nimmst du für 2.1 und 2.2?
+3. Export aus Vectorworks als DXF/DWG → dann zeichne ich alles exakt in deine Geometrie statt auf Screenshots.

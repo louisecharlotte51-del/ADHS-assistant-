@@ -88,7 +88,11 @@ kleinere Retentionsbecken?, Piktos dazu.
 - Ergebnisse `konzept1/out5/` + `konzept1/STAND5_vorschlaege.md`. Seite: https://claude.ai/artifact/9EEWnDMia6fWy4vc6KdQhm
 - Kernaussagen: Kaltluft 29–31 m ✓; ca. 1.900 WE Q1–Q4 (Geschosse ANGENOMMEN); 28 Abstandsstellen (Block-Ecken 1.2/1.4, Wald, 4.1/4.2);
   Regen: Q2 +292 m³, A −236, Q1 −190, Q4 −103, Q3 −96 → Wasserplatz, 4 Hof-Regengärten, Waldtümpel, Gartenteich.
-- Offen an die Nutzerin: Geschosse bestätigen, DXF/DWG-Export aus Vectorworks, braunes Objekt in 2.1?
+- Update nachmittags: Geschosse der Nutzerin (rote Zahlen IMG_7978) in `konzept1/stand5/geschosse.json`; Q1 = Gewerbehof
+  (EG 16–18 m Gewerbe, OG 3 m schmaler). Neu: ca. 1.570 WE Q1–Q4 + 15.900 m² Gewerbe, 35 Abstandsstellen. Q3-Quadrate = alte Stand-4-Waldhäuser,
+  zählen mit. Treffpunkt 2.1/2.2: `stand5_nutzung.py` (N1 Markthaus, N2 Quartiershaus, N3 Lernhaus, N4 Kita, N5 Generationenhaus,
+  N6 Kiosk = ihr braunes Objekt), Piktos N + T1 in `piktos5.py`, Seite aus `stand5_seite.py`.
+- Offen an die Nutzerin: Q1 überall 6 G?, Auswahl N1–N6, DXF/DWG-Export aus Vectorworks.
 - Python im Container: `pip install shapely ezdxf opencv-python-headless pypdf rhino3dm bpy`.
 
 ## Skripte (Reihenfolge)

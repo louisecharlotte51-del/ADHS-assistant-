@@ -1,0 +1,38 @@
+[
+ {
+  "nr": "N1",
+  "name": "Markthaus",
+  "eg": "EG Markthalle, Bäckerei, Café mit Terrasse in der Sonne",
+  "oben": "1.–2. OG Gesundheit (Ärzte, Apotheke, Physio), darüber Wohnen. Ecke an der Komturstraße: Bus und Lieferung von außen."
+ },
+ {
+  "nr": "N2",
+  "name": "Quartiershaus",
+  "eg": "EG Nachbarschaftscafé, Saal für Feste, Mietküche",
+  "oben": "1. OG Repair-Café und Werkstätten, Coworking; darüber Wohnen. Träger z. B. Genossenschaft oder Nachbarschaftsverein."
+ },
+ {
+  "nr": "N3",
+  "name": "Lernhaus",
+  "eg": "EG + 1. OG Stadtteilbibliothek, Musikschule, Lernräume",
+  "oben": "Darüber Wohnen für Azubis und Studierende. Liegt am Weg von Q1 zum Platz."
+ },
+ {
+  "nr": "N4",
+  "name": "Kita im Park",
+  "eg": "Zwei Häuser: Kita (je 80–100 Plätze) + Familienzentrum",
+  "oben": "Gärten im geschützten Feld, Ausgang direkt in den Park. Darüber Wohnen."
+ },
+ {
+  "nr": "N5",
+  "name": "Generationenhaus",
+  "eg": "EG Pflege-WG und Tagespflege, Gemeinschaftsraum",
+  "oben": "Darüber Wohnen für Ältere und Familien, ruhige Seite zur Westachse."
+ },
+ {
+  "nr": "N6",
+  "name": "Kiosk am Teich",
+  "eg": "Dein braunes Objekt: Kiosk mit Terrasse und öffentlichem WC",
+  "oben": "Klein, eingeschossig, offen zum Teich."
+ }
+]

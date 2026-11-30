@@ -7,7 +7,7 @@ Annahmen stehen oben (G = Geschosse, REGEN, PSI ...). Ausgabe: out5/pruefung.jso
 Aufruf: python3 stand5_pruefung.py
 """
 import json, math, itertools, os
-from shapely.geometry import shape, LineString
+from shapely.geometry import shape, LineString, Point
 from shapely import affinity
 import felder3 as F
 
@@ -15,10 +15,45 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HIER, "out5")
 T = lambda g: affinity.translate(g, -391250, -5813550)
 FELDER = {n: T(P) for n, q, P in F.FELDER}
-# Annahmen (Höhen sind im Screenshot nicht lesbar – in Vectorworks prüfen)
-G = {"1.1": 5, "1.3": 5, "1.5": 5, "1.2": 7, "1.4": 7, "2.1": 5, "2.2": 5, "2.3": 5, "2.4": 5, "2.5": 5,
-     "3.1": 4, "3.2": 4, "4.1": 4, "4.2": 4, "4.3": 4}
+# Geschosse: rote Zahlen der Nutzerin + Regeln (stand5/geschosse.json)
+GS = json.load(open(os.path.join(HIER, "stand5", "geschosse.json")))
+RUECKSPRUNG = GS["regeln"]["Q1 Obergeschosse schmaler um m"]
 hoehe = lambda g: 4.2 + (g - 1) * 3.1                    # EG 4,2 m, OG 3,1 m
+
+
+def geschosse(H):
+    """Setzt h['G'] und h['quelle']: zuerst rote Zahl (nächstes Haus), sonst Regel, sonst Standard des Quartiers."""
+    for h in H:
+        h["G"], h["quelle"] = GS["standard"][h["q"]], "Standard"
+        if h["q"] == "3" and h["g"].area > 300:
+            h["G"], h["quelle"] = GS["regeln"]["Q3 große Häuser (> 300 m²)"], "Regel"
+        if h["q"] == "4" and h["g"].area < 100:
+            h["G"], h["quelle"] = GS["regeln"]["Q4 Anbauten (< 100 m²)"], "Regel"
+    for x, y, g in GS["rot"]:
+        p = Point(x, y)
+        h = min(H, key=lambda h: h["g"].distance(p))
+        assert h["g"].distance(p) < 12, f"rote Zahl {g} bei {x},{y} trifft kein Haus"
+        h["G"], h["quelle"] = g, "rot"
+    for h in H:
+        h["H"] = hoehe(h["G"])
+
+
+def tiefe_von(g):
+    """Tiefe eines Flügels: Rechteck mit gleicher Fläche und gleichem Umfang (L + T = U/2, L · T = A)."""
+    hu = g.length / 2
+    return (hu - math.sqrt(max(hu * hu - 4 * g.area, 0))) / 2
+
+
+assert abs(tiefe_von(__import__("shapely").geometry.box(0, 0, 40, 17)) - 17) < 1e-6
+
+
+def bgf(h):
+    """Q1 Gewerbehof: EG volle Tiefe (16–18 m), Obergeschosse um RUECKSPRUNG schmaler."""
+    a = h["g"].area
+    if h["q"] != "1" or h["G"] == 1:
+        return a * h["G"]
+    tiefe = tiefe_von(h["g"])
+    return a + (h["G"] - 1) * a * max(0.6, (tiefe - RUECKSPRUNG) / tiefe)
 REGEN = 0.030                                            # m, Starkregen ~1 h (Annahme; Überflutungsnachweis mit KOSTRA-DWD rechnen)
 PSI_DACH, PSI_WEG = 0.5, 0.6                             # Abflussbeiwerte im Starkregen: Gründach, teildurchlässige Wege
 WEGE = {"1": 0.50, "2": 0.30, "3": 0.15, "4": 0.30}      # Anteil befestigter Freifläche im Feld (Annahme)
@@ -46,8 +81,8 @@ def pruefen():
         if n is None:
             continue
         k, l, w = kurz_lang_winkel(g)
-        gz = G.get(n, 5)
-        H.append(dict(id=f["properties"]["id"], g=g, feld=n, q=n[0], G=gz, H=hoehe(gz), lang=l, winkel=w))
+        H.append(dict(id=f["properties"]["id"], g=g, feld=n, q=n[0], lang=l, winkel=w))
+    geschosse(H)
     af = lambda h: max(3.0, 0.4 * h["H"])
     abst = []
     for a, b in itertools.combinations(H, 2):
@@ -61,11 +96,12 @@ def pruefen():
     for q in "1234":
         hs = [h for h in H if h["q"] == q]
         fl = sum(P.area for n, P in FELDER.items() if n[0] == q)
-        gr = sum(h["g"].area for h in hs); bgf = sum(h["g"].area * h["G"] for h in hs)
-        dichte[q] = dict(name=QN[q], haeuser=len(hs), feld=round(fl), gr=round(gr), grz=round(gr / fl, 2), bgf=round(bgf),
-                         gfz=round(bgf / fl, 2), we=round(bgf / 88))
-    # Kaltluftschneise Komturstraße: lichte Weite zwischen den Hausfronten westlich/östlich der Ader
-    ax = 87
+        gr = sum(h["g"].area for h in hs); b = sum(bgf(h) for h in hs)
+        dichte[q] = dict(name=QN[q], haeuser=len(hs), feld=round(fl), gr=round(gr), grz=round(gr / fl, 2), bgf=round(b),
+                         gfz=round(b / fl, 2), gewerbe_eg=round(gr) if q == "1" else 0,
+                         we=round((b - (gr if q == "1" else 0)) / 88), geschosse=sorted({h["G"] for h in hs}))   # Q1: EG ist Gewerbe
+    # Kaltluftschneise Komturstraße: lichte Weite zwischen den Hausfronten westlich/östlich der Ader (Ader bei x ≈ 57)
+    ax = 66
     weiten = []
     for y in range(-150, 260, 5):
         L = LineString([(-300, y), (400, y)])
@@ -114,5 +150,9 @@ if __name__ == "__main__":
     print("Ost-West-Riegel > 30 m:", len(P["querriegel"]), P["querriegel"])
     for q, r in R.items():
         print("  Regen", r)
-    json.dump(dict(pruefung=P, regen=R, annahmen=dict(G=G, regen_mm=REGEN * 1000, psi_dach=PSI_DACH, psi_weg=PSI_WEG, wege=WEGE, einstau=EINSTAU)),
+    t1 = sorted(round(tiefe_von(h["g"]), 1) for h in H if h["q"] == "1")
+    print("Q1 Tiefe der Flügel:", t1)
+    P["q1_tiefen"] = t1
+    P["haeuser"] = [dict(id=h["id"], feld=h["feld"], G=h["G"], quelle=h["quelle"], m2=round(h["g"].area)) for h in H]
+    json.dump(dict(pruefung=P, regen=R, annahmen=dict(G=GS, regen_mm=REGEN * 1000, psi_dach=PSI_DACH, psi_weg=PSI_WEG, wege=WEGE, einstau=EINSTAU)),
               open(os.path.join(OUT, "pruefung.json"), "w"), indent=1, ensure_ascii=False)

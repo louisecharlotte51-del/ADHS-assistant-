@@ -114,7 +114,16 @@ if __name__ == "__main__":
     haeuser = []
     for p in getattr(u, "geoms", [u]):
         k, l = kurz_lang(p)
-        if p.area >= 45 and k >= 7 and l / k <= 7 and p.area / p.minimum_rotated_rectangle.area >= 0.35:   # ohne Wegestreifen, Kreise
+        voll = p.area / p.minimum_rotated_rectangle.area
+        if p.area >= 45 and k >= 7 and l / k <= 7 and voll >= 0.35 and (p.area >= 150 or voll >= 0.85):   # ohne Wegestreifen, Kreise (π/4 < 0,85)
+            haeuser.append(p)
+    # Waldhäuser in Q3: nur Umriss, Füllung wie das Feld (254) – kompakte 254-Zellen in den Q3-Feldern
+    import felder3
+    from shapely import affinity
+    q3 = affinity.translate(unary_union([P for n, q, P in felder3.FELDER if q == "3"]), -391250, -5813550).buffer(5)
+    M = np.array(fit["IMG_7962.png"]["M"]); im = bild("IMG_7962.png")
+    for p in flaechen(M, im.min(2) == 254, 40, 400, rand=True):
+        if q3.contains(p.centroid) and p.area / p.minimum_rotated_rectangle.area >= 0.75 and not any(p.intersects(h) for h in haeuser):
             haeuser.append(p)
     haeuser.sort(key=lambda p: (-round(p.centroid.y, -1), p.centroid.x))
     json.dump(dict(type="FeatureCollection", features=[dict(type="Feature", properties=dict(id=i, m2=round(p.area)), geometry=mapping(p))

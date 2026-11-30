@@ -220,9 +220,9 @@ def legende(liste):
     y += 4
     o.append(f'<circle cx="{x0 + 10}" cy="{y - 5}" r="9" fill="{C["ocker"]}" stroke="{C["schwarz"]}"/>' + txt(x0 + 10, y - 1, "!", 11, C["schwarz"], "bold", "middle", halo=False))
     o.append(txt(x0 + 28, y, "Abstand prüfen", 14, C["schwarz"], "bold", halo=False))
-    for z in ("Häuser näher als 0,4 H + 0,4 H (BauO Bln §6). Geschosse sind Annahmen:",
-              "Q1 5/7 G, Q2 5 G, Q3 + Q4 4 G. An Block-Ecken: Ecke schließen oder",
-              "weiter öffnen. Im Wald: 3 G oder Häuser koppeln."):
+    for z in ("Häuser näher als 0,4 H + 0,4 H (BauO Bln §6). Geschosse: deine roten",
+              "Zahlen, sonst Q1 6 G, Q2 5 G, Q3 3 G (große Häuser 4), Q4 4 G.",
+              "Block-Ecken: schließen oder weiter öffnen. Wald: Häuser koppeln."):
         y += 16
         o.append(txt(x0 + 28, y, z, 12, C["anthrazit"], halo=False))
     y += 30
