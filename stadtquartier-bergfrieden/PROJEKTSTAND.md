@@ -78,6 +78,19 @@ Weitere Dateien Stand 4: `export_dxf3d.py` (DXF 2D + 3D-Mesh), `export_plan_dxf.
 - PR #18 (Branch → main): Cloudflare-„Workers Builds“ scheitert seit PR #16, nicht durch diese Dateien; einmal kommentiert, Check-ins gestoppt.
 - Abgabe: Upload Do 03.12.2026 22:00, Wettbewerb Sa 05.12. Hannover. Blätter quer: 1 = 130 × 90, 2 = 130 × 70.
 
+## Stand 5 (30.11. mittags) – Plan der Nutzerin aus Vectorworks – HIER WEITERMACHEN
+Die Nutzerin hat in Vectorworks auf Basis von `out4/konzept1_stand4_plan.dxf` weitergezeichnet: Q1 offene Blöcke (Gewerbe), Q4 Gartenstadt
+(Gartenküche), Ader jetzt in der Komturstraße, Q2 Quartiersplatz mit 2 Teichen, Fingerbecken 5.2 am Kanal, rosa = Sonderflächen (offen).
+Konzeptname: „Herzkreislauf“. Sie will: Bebauung prüfen (nichts Gravierendes ändern, erst fragen), Hilfe für Sonderflächen + Q2-Platz,
+kleinere Retentionsbecken?, Piktos dazu.
+- Screenshots: `konzept1/stand5/screens/IMG_7958–7965.png`. Reihenfolge: `stand5_einlesen.py` (Einpassung über Bestand, Häuser = Füllung 255,
+  Felder 254) → `stand5_pruefung.py` (Abstände, Dichte, Kaltluft, Regen) → `stand5_vorschlag.py` → `piktos5.py` (K Kreislauf, W Wasser, S Sonder).
+- Ergebnisse `konzept1/out5/` + `konzept1/STAND5_vorschlaege.md`. Seite: siehe unten (Stand 5).
+- Kernaussagen: Kaltluft 29–31 m ✓; ca. 1.900 WE Q1–Q4 (Geschosse ANGENOMMEN); 28 Abstandsstellen (Block-Ecken 1.2/1.4, Wald, 4.1/4.2);
+  Regen: Q2 +292 m³, A −236, Q1 −190, Q4 −103, Q3 −96 → Wasserplatz, 4 Hof-Regengärten, Waldtümpel, Gartenteich.
+- Offen an die Nutzerin: Geschosse bestätigen, DXF/DWG-Export aus Vectorworks, braunes Objekt in 2.1?
+- Python im Container: `pip install shapely ezdxf opencv-python-headless pypdf rhino3dm bpy`.
+
 ## Skripte (Reihenfolge)
 1. `entwurf.py` Gerüst (Adern, Baufelder, Phasen) aus `daten/` (Geoportal Berlin, EPSG:25833)
 2. `varianten.py` V1–V5 · `varianten2.py` V6–V8 · `nutzungen.py` Nutzungen · `typologien.py` S1–S6
