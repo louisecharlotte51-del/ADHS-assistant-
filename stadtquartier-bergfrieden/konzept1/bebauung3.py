@@ -273,6 +273,7 @@ def terrassen(P, name):
 
 
 # ---------------- Zusammensetzen ----------------
+KALTLUFT = F3.WASSERADER.buffer(8)                                   # 16 m frei (Checkliste 3.1, Sieverts S. 43)
 NICHT_WOHNEN = {"markthalle", "werkhalle", "schulhalle", "sporthalle", "schule", "kita", "gartenhalle", "kulturhaus", "turm"}
 INFO = {}
 
@@ -336,7 +337,8 @@ if __name__ == "__main__":
     hs = []
     for name, q, P in FELDER:
         for h in feld(name, q, P):
-            for p in getattr(h["geo"], "geoms", [h["geo"]]):
+            geo = h["geo"].difference(KALTLUFT)                         # Kaltluftschneise: nichts quer auf der Wasserader
+            for p in getattr(geo, "geoms", [geo]):
                 if p.geom_type == "Polygon" and p.area > 60:
                     hs.append(dict(h, geo=p, feld=name, quartier=q))
     ausnahme = lambda a, b: (a.get("gruppe") is not None and a.get("gruppe") == b.get("gruppe")) or \

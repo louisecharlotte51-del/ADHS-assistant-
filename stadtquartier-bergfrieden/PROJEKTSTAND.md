@@ -67,7 +67,9 @@ Weitere Dateien Stand 4: `export_dxf3d.py` (DXF 2D + 3D-Mesh), `export_plan_dxf.
   (Ordner Südring-Tempelhof Next → Literatur), je Punkt Quelle + „bei uns ✓/⚠“.
 - Offene ⚠ (Top 5): Kaltluft – Q5-Terrassen/Q1-Dachriegel nicht quer zur Wasserader; Fugen Z1 an Wald/Feld (kein „Korridorgrün“);
   Hauptplatz-Breite vs. Randhöhe (1–2 × H); Pikto „trocken / nach Starkregen“; Gastgeber + Regendach im Park/Wald.
-- Angebotener nächster Schritt: im Modell nachmessen, ob die Q5-Terrassen auf Linie der Wasserader eine Lücke lassen (~15 Min).
+- Kaltluft geprüft (30.11.): 3 Häuser lagen quer auf der Wasserader (Werkhalle 1.2, Platzhaus 2.2, Terrasse 5.2 an der Bucht).
+  Fix in `bebauung3.py`: `KALTLUFT` = 16 m Schneise längs der Ader. Kosten ca. 20 WE (1.496 → 1.476), GFZ 2,03 → 2,00.
+  Neu erzeugt: `bebauung3.json`, `loop3.json`, Pläne in `out3/`. NOCH NICHT neu: 3D (Blender), DXF, Blätter/PDF, Seite.
 - PR #18 (Branch → main): Cloudflare-„Workers Builds“ scheitert seit PR #16, nicht durch diese Dateien; einmal kommentiert, Check-ins gestoppt.
 - Abgabe: Upload Do 03.12.2026 22:00, Wettbewerb Sa 05.12. Hannover. Blätter quer: 1 = 130 × 90, 2 = 130 × 70.
 
