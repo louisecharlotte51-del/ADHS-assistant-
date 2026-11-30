@@ -18,7 +18,7 @@ Legende: ✓ erfüllt · ⚠ prüfen/nachschärfen · Seitenzahlen nach der Zusa
 5. **Gärten als Heterotopie**, Zufluchtsort (S. 4). → Q4 Gartenzeilen + Parzellen ✓
 
 ## 3. Klima: Kaltluft und Wasser
-1. **Kaltluft stoppt an kleinen Hindernissen**, Ausgleich vor Ort (Sieverts S. 43). → keine Querriegel auf der Wasserader; Q5 Terrassen parallel zum Kanal und Q1 Dachriegel auf Lücken prüfen ⚠
+1. **Kaltluft stoppt an kleinen Hindernissen**, Ausgleich vor Ort (Sieverts S. 43). → keine Querriegel auf der Wasserader; 16 m Schneise längs der Ader (`KALTLUFT` in bebauung3.py): 1.2, 2.2, 5.2 gekürzt ✓ (30.11.)
 2. **Verdunsten statt ableiten** (Sieverts S. 54–55). → Wasserader F2 + Mulden ✓, Dachgrün Q1 ✓
 3. **Offene Ecken auf Luftbahnen ausrichten** (Bürklin/Peterek S. 21). → Fugen in Nord-Süd-Richtung ⚠
 4. **Nicht mit „Lunge“ begründen**, sondern mit Kaltluft, Hitze, Starkregen (Jacobs S. 67). → Texte auf den Blättern prüfen ⚠

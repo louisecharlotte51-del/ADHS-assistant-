@@ -69,7 +69,12 @@ Weitere Dateien Stand 4: `export_dxf3d.py` (DXF 2D + 3D-Mesh), `export_plan_dxf.
   Hauptplatz-Breite vs. Randhöhe (1–2 × H); Pikto „trocken / nach Starkregen“; Gastgeber + Regendach im Park/Wald.
 - Kaltluft geprüft (30.11.): 3 Häuser lagen quer auf der Wasserader (Werkhalle 1.2, Platzhaus 2.2, Terrasse 5.2 an der Bucht).
   Fix in `bebauung3.py`: `KALTLUFT` = 16 m Schneise längs der Ader. Kosten ca. 20 WE (1.496 → 1.476), GFZ 2,03 → 2,00.
-  Neu erzeugt: `bebauung3.json`, `loop3.json`, Pläne in `out3/`. NOCH NICHT neu: 3D (Blender), DXF, Blätter/PDF, Seite.
+  Neu erzeugt: `bebauung3.json`, `loop3.json`, Pläne in `out3/`.
+- Stand 4 komplett neu (30.11. vormittags): Piktos C/E + Illustrator-Kacheln, `3d/szene_k3.json`, 4 Renders + Skizzen, Blender-Export,
+  DXF (`stand4.dxf` = Kopie von `out3/konzept1_stand3.dxf`), `_komplett.dxf`, `_plan.dxf`, 3DM, 3D-Zip, Blätter + PDF, Seite (1.476 WE, GFZ 2,00).
+  Checkliste 3.1 Kaltluft jetzt ✓. Blender im Container: `pip install bpy` (5.3), Aufruf `python3 blender_k1.py -- --k3 --skizze --render`;
+  außerdem `pip install shapely ezdxf rhino3dm pillow pypdf`. Blätter-PDF: `svg_pdf.js` je Blatt, dann mit pypdf zusammenfügen.
+- Nächster offener ⚠ aus der Checkliste: Fugen Z1 an Wald/Feld (kein „Korridorgrün“).
 - PR #18 (Branch → main): Cloudflare-„Workers Builds“ scheitert seit PR #16, nicht durch diese Dateien; einmal kommentiert, Check-ins gestoppt.
 - Abgabe: Upload Do 03.12.2026 22:00, Wettbewerb Sa 05.12. Hannover. Blätter quer: 1 = 130 × 90, 2 = 130 × 70.
 
