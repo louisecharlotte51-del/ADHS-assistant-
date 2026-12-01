@@ -11,7 +11,10 @@ from mathutils import Vector
 HIER = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HIER, "out")
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
-S = json.load(open(os.path.join(OUT, "szene_hoefe.json")))
+arg = lambda k, d: ARGS[ARGS.index(k) + 1] if k in ARGS else d
+SZENE = arg("--szene", os.path.join(OUT, "szene_hoefe.json"))          # Stand 6 von Konzept I nutzt dasselbe Skript
+ZIEL = arg("--ziel", os.path.join(OUT, "konzept2_hoefe"))                # ohne Endung: <ziel>.blend, <ziel>_luft.png
+S = json.load(open(SZENE))
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 sc.unit_settings.system = "METRIC"
@@ -66,7 +69,7 @@ def prisma(bm, ring, z0, z1):
     bmesh.ops.translate(bm, vec=(0, 0, z1 - z0), verts=neu)
 
 
-FARBE = {"EG_Aktivitaet": (241, 186, 188), "Quartiersgarage": (178, 145, 135), "Station": (209, 158, 99), "Kontext_Bestand": (240, 241, 242)}
+FARBE = {"EG_Aktivitaet": (241, 186, 188), "EG_Gewerbe": (241, 186, 188), "Quartiersgarage": (178, 145, 135), "Station": (209, 158, 99), "Kontext_Bestand": (240, 241, 242)}
 
 # ---------------- Bebauung je Ebene ----------------
 GEB, KON, BOD, BA = koll("Bebauung"), koll("Kontext"), koll("Boden"), koll("Baeume")
@@ -127,9 +130,10 @@ sc.collection.objects.link(sonne)
 cam = bpy.data.objects.new("Kamera", bpy.data.cameras.new("Kamera"))
 cam.data.clip_end = 5000
 cam.data.type = "ORTHO"
-cam.data.ortho_scale = 900
-cam.location = Vector((-150.0, -520.0, 620.0))
-cam.rotation_euler = (Vector((10.0, 90.0, 0.0)) - cam.location).to_track_quat("-Z", "Y").to_euler()
+mx, my = map(float, arg("--mitte", "10,90").split(","))                     # Bildmitte (lokal, m)
+cam.data.ortho_scale = float(arg("--breite", "900"))
+cam.location = Vector((mx - 160.0, my - 610.0, 620.0))
+cam.rotation_euler = (Vector((mx, my, 0.0)) - cam.location).to_track_quat("-Z", "Y").to_euler()
 sc.collection.objects.link(cam)
 sc.camera = cam
 sc.render.use_freestyle = True
@@ -144,10 +148,10 @@ ls.linestyle = ls.linestyle or bpy.data.linestyles.new("Linien")
 ls.linestyle.color = (0.02, 0.02, 0.02)
 sc.render.resolution_x, sc.render.resolution_y = 2400, 1500
 
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "konzept2_hoefe.blend"), compress=True)
-print("BLEND", os.path.join(OUT, "konzept2_hoefe.blend"), flush=True)
+bpy.ops.wm.save_as_mainfile(filepath=ZIEL + ".blend", compress=True)
+print("BLEND", ZIEL + ".blend", flush=True)
 if "--render" in ARGS:
-    sc.render.filepath = os.path.join(OUT, "konzept2_luft.png")
+    sc.render.filepath = ZIEL.replace("_hoefe", "") + "_luft.png"
     sc.render.film_transparent = True
     bpy.ops.render.render(write_still=True)
     from PIL import Image                                                  # auf Papier legen (Designsystem #FEFEFD)

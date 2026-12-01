@@ -100,6 +100,14 @@ kleinere Retentionsbecken?, Piktos dazu.
   Blätter `out5/vorschlag_bahnhof.png`, `out5/vorschlag_51.png`. (Die Blätter in `konzept2/` zu Bahnhof/Uferpark waren ein Missverständnis.)
 - Python im Container: `pip install shapely ezdxf opencv-python-headless pypdf rhino3dm bpy`.
 
+## Konzept I, Stand 6 (01.12.) – überarbeiteter Plan „Grüne Adern CAD“ – HIER WEITERMACHEN
+Neuer Vectorworks-Plan der Nutzerin (PDF, Vektor 1:2000) in `konzept1/stand6/pdf/`: Kreisel-Bahnhof über den Gleisen, Q1 = vier Höfe mit
+Gartenteichen, Wasserkette, Q2 Park mit Spielplatz-Mitte, Q3 Waldhäuser + Stadtwald mit Lichtungen, Q4 Gartenstadt mit Gemeinschaftsgärten,
+Sportpark Ost, 5.1 Wassergarten, Fingerbecken. Auftrag: Konzept-Piktos + Text, Prüfung + Kennwerte, 3D (Blender + 3DM).
+Kette: `stand6_einlesen.py` → `stand6_pruefung.py` → `stand6_modell.py` → `../konzept2/blender_hoefe.py --szene out6/szene6.json --ziel out6/konzept1_stand6
+--mitte 40,150 --breite 1000 --render` → `piktos6.py` → `stand6_seite.py`. Text: `konzept1/STAND6.md`. Ca. 1.900 WE, 39 knappe Abstände, Kaltluft 29 m.
+Geschosse aus Stand 5 übernommen (Annahme). Seite: siehe unten.
+
 ## Konzept II „Höfe“ (01.12.) – `konzept2/`
 Lagepläne der Nutzerin (ArchiCAD-PDF, Vektor) in `konzept2/pdf/`. `einlesen_pdf.py` → `modell_hoefe.py` → `blender_hoefe.py --render`.
 Ergebnis: `konzept2/out/konzept2_hoefe.3dm`, `.blend`, `konzept2_luft.png`. Höhen nach Hoftyp (Annahme, siehe `konzept2/README.md`):

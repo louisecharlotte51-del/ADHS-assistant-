@@ -108,7 +108,7 @@ def kennwerte(ks):
     return {t: round(v) for t, v in bgf.items()}
 
 
-def rhino(ks, kon, fl):
+def rhino(ks, kon, fl, baeume=None, ziel=None):
     m = r3.File3dm()
     m.Settings.ModelUnitSystem = r3.UnitSystem.Meters
     ebenen = {}
@@ -134,7 +134,7 @@ def rhino(ks, kon, fl):
             kurve.Reverse()
         return r3.Extrusion.Create(kurve, z1 - z0, True)
 
-    farbe = lambda e: (240, 150, 160) if e == "EG_Aktivitaet" else (178, 145, 135) if e.startswith("Quartiers") else (200, 155, 100) if e == "Station" \
+    farbe = lambda e: (240, 150, 160) if e in ("EG_Aktivitaet", "EG_Gewerbe") else (178, 145, 135) if e.startswith("Quartiers") else (200, 155, 100) if e == "Station" \
         else HOF_FARBE.get(e.split("_", 1)[-1], (255, 255, 255))
     n = 0
     for k in ks:
@@ -154,11 +154,11 @@ def rhino(ks, kon, fl):
         me.Normals.ComputeNormals()
         name = f["ebene"] if f["ebene"] != "Boden" else "Boden_{:02x}{:02x}{:02x}".format(*f["farbe"])
         m.Objects.AddMesh(me, attr(name, tuple(f["farbe"])))
-    for x, y, r in D["baeume"]:
+    for x, y, r in (D["baeume"] if baeume is None else baeume):
         hh = max(6.0, r * 2.2)
         m.Objects.AddLine(r3.Point3d(x, y, 0), r3.Point3d(x, y, hh - r), attr("Baeume", (161, 172, 103)))
         m.Objects.AddCircle(r3.Circle(r3.Point3d(x, y, hh - r * 0.6), r), attr("Baeume", (161, 172, 103)))
-    ziel = os.path.join(OUT, "konzept2_hoefe.3dm")
+    ziel = ziel or os.path.join(OUT, "konzept2_hoefe.3dm")
     assert m.Write(ziel, 7), "3dm konnte nicht geschrieben werden"
     chk = r3.File3dm.Read(ziel)
     print(ziel, "Objekte", len(chk.Objects), "Ebenen", len(chk.Layers), "Volumen Neubau", n)
