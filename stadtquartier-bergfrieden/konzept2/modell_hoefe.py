@@ -26,7 +26,9 @@ HOF_FARBE = {"Gewerbehof": (255, 237, 194), "Werkhof": (255, 222, 191), "Naturho
 
 P = lambda ring: Polygon(ring).buffer(0)
 TEILE = lambda g: [q for q in getattr(g, "geoms", [g]) if q.geom_type == "Polygon" and q.area > 4]
-HOEFE = [(h["typ"], P(h["ring"])) for h in D["hoefe"]]
+NEU = unary_union([P(h["ring"]) for h in D["haeuser"]])
+HOEFE = [(h["typ"], P(h["ring"]).difference(NEU)) for h in D["hoefe"]]   # Hofflächen reichen im PDF teils unter die Häuser
+HOEFE = [(t, g) for t, g in HOEFE if not g.is_empty]
 HOF_TYPEN = [(t, g) for t, g in HOEFE if t not in ("Platz", "Sport")]
 
 
@@ -51,8 +53,8 @@ def koerper():
         top = eg + (G - 1) * OG
         ebene_eg = "EG_Aktivitaet" if h["eg_aktiv"] else "EG_" + typ
         out.append(dict(ring=list(g.exterior.coords), z0=0, z1=eg, ebene=ebene_eg, name=f"{typ} EG", typ=typ, G=G))
-        oben = g.difference(hof.buffer(ruecksprung)) if (ruecksprung and hof is not None) else g
-        for q in TEILE(oben):
+        oben = g.difference(hof.buffer(ruecksprung, join_style=2)) if (ruecksprung and hof is not None) else g
+        for q in [q for q in TEILE(oben) if not q.buffer(-2.5).is_empty]:      # Reste schmaler als 5 m entfallen
             out.append(dict(ring=list(q.exterior.coords), z0=eg, z1=top, ebene="OG_" + typ, name=f"{typ} {G} G", typ=typ, G=G))
     neu = unary_union([P(h["ring"]) for h in D["haeuser"]])
     for gr in D["garagen"]:
@@ -86,9 +88,10 @@ def flaechen():
         if g.area > 2:
             v, f = dreiecke(g)
             out.append(dict(v=v, f=f, z=0.01 + rang * 0.0008, farbe=[int(c * 255) for c in b["farbe"]], ebene="Boden"))
-    for t, g in HOEFE:
-        v, f = dreiecke(g)
-        out.append(dict(v=v, f=f, z=0.25, farbe=list(HOF_FARBE[t]), ebene="Hof_" + t))
+    for t, hof in HOEFE:
+        for g in TEILE(hof):
+            v, f = dreiecke(g)
+            out.append(dict(v=v, f=f, z=0.25, farbe=list(HOF_FARBE[t]), ebene="Hof_" + t))
     for gr in D["garagen"]:
         v, f = dreiecke(P(gr))
         out.append(dict(v=v, f=f, z=0.27, farbe=[178, 145, 135], ebene="Quartiersgarage_Flaeche"))

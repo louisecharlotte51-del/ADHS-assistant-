@@ -59,14 +59,25 @@ def neubauten(dr):
             p = punkte(d)
             linien += [LineString([a, b]) for a, b in zip(p, p[1:]) if a != b]
     flaechen = [(F(d["fill"]), flaeche(d)) for d in dr if d["type"] == "f" and d["fill"]]
-    out = []
+    kandidaten = []
     for g in polygonize(unary_union(linien)):
         if g.area < 15:
             continue
         q = g.representative_point()
         oben = [c for c, f in flaechen if f is not None and f.contains(q)]
         if oben and oben[-1] == WEISS:
-            out.append(g)
+            kandidaten.append(g)
+    # Grundriss = weiße Füllfläche (die schwarzen Umrisse überlappen sich teils und ergäben schiefe Teilflächen);
+    # Überlappungen in Zeichenreihenfolge abziehen, damit jedes Stück nur einmal zählt und keine Ringe mit Hof entstehen
+    neu = unary_union(kandidaten).buffer(1)
+    out, schon = [], Polygon()
+    for c, f in flaechen:
+        if c != WEISS or f is None or f.area < 15 or f.intersection(neu).area < 0.5 * f.area:
+            continue
+        for q in getattr(f.difference(schon), "geoms", [f.difference(schon)]):
+            if q.geom_type == "Polygon" and q.area > 15 and q.area / q.minimum_rotated_rectangle.area > 0.2:
+                out.append(Polygon(q.exterior))
+        schon = schon.union(f)
     return out
 
 

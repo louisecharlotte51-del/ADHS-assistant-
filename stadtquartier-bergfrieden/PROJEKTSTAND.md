@@ -101,7 +101,8 @@ kleinere Retentionsbecken?, Piktos dazu.
 ## Konzept II „Höfe“ (01.12.) – `konzept2/`
 Lagepläne der Nutzerin (ArchiCAD-PDF, Vektor) in `konzept2/pdf/`. `einlesen_pdf.py` → `modell_hoefe.py` → `blender_hoefe.py --render`.
 Ergebnis: `konzept2/out/konzept2_hoefe.3dm`, `.blend`, `konzept2_luft.png`. Höhen nach Hoftyp (Annahme, siehe `konzept2/README.md`):
-Gewerbehof 6 G (EG 5 m, OG 3 m Rücksprung), Naturhof 5, Nachbarschaftshof 4, Gartenhof 4, Tempelhof 5. BGF ca. 222.000 m².
+Gewerbehof 6 G (EG 5 m, OG 3 m Rücksprung), Naturhof 5, Nachbarschaftshof 4, Gartenhof 4, Tempelhof 5. BGF ca. 244.500 m².
+Korrigiert: Grundrisse aus weißen Füllflächen (Umrisse überlappen), Hofflächen ohne Häuser, Viewport-Farben (diffuse_color).
 Offen: Höhen je Hoftyp bestätigen; Quartiersgaragen als Hofdeck (2 G) richtig?
 
 ## Skripte (Reihenfolge)

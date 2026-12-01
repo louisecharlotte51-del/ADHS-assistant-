@@ -29,6 +29,7 @@ def mat(rgb, leuchten=0.45):
         b.inputs["Roughness"].default_value = 0.9
         b.inputs["Emission Color"].default_value = c                     # Grundhelligkeit ohne Umgebungslicht = rauschfrei
         b.inputs["Emission Strength"].default_value = leuchten
+        m.diffuse_color = c                                                  # Farbe auch im Viewport (Solid → Material)
         MATS[key] = m
     return MATS[key]
 

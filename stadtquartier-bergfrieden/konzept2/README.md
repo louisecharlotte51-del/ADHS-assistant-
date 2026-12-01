@@ -27,8 +27,13 @@ Regeln `pdf/Suedring3_regeln.pdf`. Gleicher Standort und gleiche lokalen Koordin
 - Bahnhof über den Gleisen: Halle 8 m.
 
 ## Kennwerte (Modell)
-BGF ca. 222.000 m² · 207 Baukörper · Naturhöfe 101.700 m², Gewerbehöfe 36.500 m², Nachbarschaftshöfe 34.600 m², Gartenhöfe 21.200 m²,
-Tempelhof 14.300 m², Werkhof 7.700 m².
+BGF ca. 244.500 m² · 184 Baukörper · Naturhöfe 96.100 m², Gewerbehöfe 54.500 m², Nachbarschaftshöfe 34.600 m², Gartenhöfe 21.200 m²,
+Tempelhof 14.300 m², Werkhof 12.200 m², an Plätzen 8.700 m².
+
+## Korrekturen 01.12.
+- Grundrisse aus den weißen Füllflächen statt aus den schwarzen Umrissen (die Umrisse überlappen sich im PDF → vorher offene,
+  schiefe Teilflächen). Hofflächen reichen im PDF unter die Häuser → werden jetzt abgezogen, bevor der 3-m-Rücksprung entsteht.
+- Blender: Materialien haben jetzt auch eine Viewport-Farbe. In Blender: Viewport Shading „Solid“ → Dropdown rechts oben → Color: **Material**.
 
 ## 3DM-Ebenen
 `EG_<Hoftyp>`, `OG_<Hoftyp>`, `EG_Aktivitaet`, `Quartiersgarage`, `Station`, `Kontext_Bestand` (Volumen) · `Hof_<Typ>`,
