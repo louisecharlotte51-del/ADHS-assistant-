@@ -106,7 +106,7 @@ Gartenteichen, Wasserkette, Q2 Park mit Spielplatz-Mitte, Q3 Waldhäuser + Stadt
 Sportpark Ost, 5.1 Wassergarten, Fingerbecken. Auftrag: Konzept-Piktos + Text, Prüfung + Kennwerte, 3D (Blender + 3DM).
 Kette: `stand6_einlesen.py` → `stand6_pruefung.py` → `stand6_modell.py` → `../konzept2/blender_hoefe.py --szene out6/szene6.json --ziel out6/konzept1_stand6
 --mitte 40,150 --breite 1000 --render` → `piktos6.py` → `stand6_seite.py`. Text: `konzept1/STAND6.md`. Ca. 1.900 WE, 39 knappe Abstände, Kaltluft 29 m.
-Geschosse aus Stand 5 übernommen (Annahme). Seite: siehe unten.
+Geschosse aus Stand 5 übernommen (Annahme). Seite: https://claude.ai/artifact/VoZgaSKevdgbzzA8WKeTdc
 
 ## Konzept II „Höfe“ (01.12.) – `konzept2/`
 Lagepläne der Nutzerin (ArchiCAD-PDF, Vektor) in `konzept2/pdf/`. `einlesen_pdf.py` → `modell_hoefe.py` → `blender_hoefe.py --render`.
