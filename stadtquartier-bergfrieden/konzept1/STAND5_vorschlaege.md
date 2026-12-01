@@ -27,6 +27,26 @@ Die deutlichsten Stellen:
 
 Hinweis: Gemessen wird der kürzeste Abstand. An offenen Ecken stehen die Wände oft nicht gegenüber – dann ist es weniger schlimm.
 
+## 1a Typologien am Quartiersplatz: vom Gewerbe zum Wald (Plan `out5/typologie_q2.png`, Piktos M)
+Die Körnung wird von Feld zu Feld feiner: Q1 Gewerbehof (6 G, 16–18 m) → 2.2 Sockel + Köpfe → 2.1 Werkstatt-Kamm → Q3 Waldhäuser (3–4 G).
+- **2.2 Sockel + Köpfe:** eingeschossiger Sockel über das ganze Feld (Markthalle, Saal), Dachgarten nach Süden mit Sitzstufen zum Platz;
+  darauf drei Köpfe 13 × 24 m, zur Komturstraße hin höher: 4 · 5 · 6 G.
+- **2.1 Werkstatt-Kamm (Variante A):** drei T-Häuser. Kopf im Norden 6 G (Q1-Maß), Stiel nach Süden 5 → 4 G, im EG Werkstätten/Ateliers
+  (kleines Gewerbe als Fortsetzung von Q1), am Ende ein Punkthaus 3 G (Wald-Maß). Zwischen den Stielen 25 m öffentliche Gartengassen.
+  Kita im Ost-Stiel, Kiosk (braunes Objekt) bleibt.
+- **Alternativen für 2.1:** B Hofgruppen (vier kleine Häuser um einen Garten, der Q1-Hof in klein) · C Tischhäuser (Häuser auf Stützen,
+  Park und Regenmulden laufen darunter durch).
+
+| Variante | Baukörper | BGF | Werkstatt, Markt, Kita | WE | Abstände knapp |
+|---|---|---|---|---|---|
+| A Sockel + Köpfe / Werkstatt-Kamm | 14 | 21.555 m² | 5.104 m² | ca. 187 | keine |
+| B Sockel + Köpfe / Hofgruppen | 13 | 13.905 m² | 2.397 m² | ca. 131 | keine |
+| C Sockel + Köpfe / Tischhäuser | 9 | 15.045 m² | 2.397 m² | ca. 144 | keine |
+| heute (dein Plan) | 6 | 23.676 m² | 0 | ca. 269 | – |
+
+Regeln: Stiele Nord–Süd (Kaltluft frei, Ost-/Westsonne in den Gärten), 0,4 H überall eingehalten, Köpfe auf der Feldkante zum Platz (B1), Gassen öffentlich (B2, Z1).
+Skript: `stand5_typologie.py`.
+
 ## 1b Treffpunkt am Quartiersplatz: Nutzungen für 2.1 und 2.2 (Plan `out5/nutzung_q2.png`, Piktos N)
 Unten öffentlich, oben Wohnen. Ein Angebot zum Auswählen:
 - **N1 Markthaus (2.2 Ost, an der Komturstraße):** EG Markthalle, Bäckerei, Café mit Terrasse in der Sonne; 1.–2. OG Ärzte, Apotheke, Physio.
@@ -72,9 +92,9 @@ Herz = Quartiersplatz · Lunge = Feld + Bahnhof · Arterien = Wege · Kapillaren
 - `out5/vorschlagsplan.svg` / `.png` – Ebenen „Plan_Nutzerin“, „Pruefung“, „Vorschlaege“, „Legende“ (in Illustrator getrennt bearbeitbar)
 - `out5/pikto/pikto_K_kreislauf.svg`, `pikto_W_wasser.svg`, `pikto_S_sonderflaechen.svg` + Einzelkacheln für Illustrator in `out5/pikto_ai/K|W|S/`
 - `out5/nutzung_q2.svg` / `.png` – Nutzungsplan 2.1/2.2 · Piktos `pikto_N_treffpunkt.svg`, Einzelkachel `pikto_ai/T/T1_Gewerbehof_Q1.svg`
-- Skripte: `stand5_einlesen.py` → `stand5_pruefung.py` → `stand5_vorschlag.py` → `stand5_nutzung.py` → `piktos5.py` → `stand5_seite.py`
+- Skripte: `stand5_einlesen.py` → `stand5_pruefung.py` → `stand5_vorschlag.py` → `stand5_nutzung.py` → `stand5_typologie.py` → `piktos5.py` → `stand5_seite.py`
 
 ## Offen (an dich)
 1. Q1: Stimmen 6 Geschosse für alle Blöcke außer 1.4 Süd?
-2. Treffpunkt: Welche von N1–N6 nimmst du für 2.1 und 2.2?
+2. Typologie für 2.1: A, B oder C? Und welche Nutzungen von N1–N6?
 3. Export aus Vectorworks als DXF/DWG → dann zeichne ich alles exakt in deine Geometrie statt auf Screenshots.

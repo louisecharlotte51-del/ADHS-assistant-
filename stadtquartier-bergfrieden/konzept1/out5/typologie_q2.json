@@ -1,0 +1,33 @@
+{
+ "felder": {
+  "F21": 10844,
+  "F22": 2834
+ },
+ "heute": {
+  "bgf": 23676,
+  "we": 269
+ },
+ "varianten": {
+  "A": {
+   "haeuser": 14,
+   "bgf": 21555,
+   "nicht_wohnen": 5104,
+   "we": 187,
+   "knapp": []
+  },
+  "B": {
+   "haeuser": 13,
+   "bgf": 13905,
+   "nicht_wohnen": 2397,
+   "we": 131,
+   "knapp": []
+  },
+  "C": {
+   "haeuser": 9,
+   "bgf": 15045,
+   "nicht_wohnen": 2397,
+   "we": 144,
+   "knapp": []
+  }
+ }
+}

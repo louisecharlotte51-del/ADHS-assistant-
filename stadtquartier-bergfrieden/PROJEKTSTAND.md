@@ -92,7 +92,10 @@ kleinere Retentionsbecken?, Piktos dazu.
   (EG 16–18 m Gewerbe, OG 3 m schmaler). Neu: ca. 1.570 WE Q1–Q4 + 15.900 m² Gewerbe, 35 Abstandsstellen. Q3-Quadrate = alte Stand-4-Waldhäuser,
   zählen mit. Treffpunkt 2.1/2.2: `stand5_nutzung.py` (N1 Markthaus, N2 Quartiershaus, N3 Lernhaus, N4 Kita, N5 Generationenhaus,
   N6 Kiosk = ihr braunes Objekt), Piktos N + T1 in `piktos5.py`, Seite aus `stand5_seite.py`.
-- Offen an die Nutzerin: Q1 überall 6 G?, Auswahl N1–N6, DXF/DWG-Export aus Vectorworks.
+- 01.12.: Typologien 2.1/2.2 (`stand5_typologie.py`, Felder = ihre Strichpunktlinien): A = 2.2 Sockel + Köpfe (4/5/6 G) + 2.1 Werkstatt-Kamm
+  (T-Häuser 6 → 5 → 4 G, Punkthaus 3 G), BGF 21.555 m² (−9 % ggü. ihrem Plan), 5.104 m² Werkstatt/Markt/Kita, keine Abstandskonflikte.
+  Alternativen B Hofgruppen, C Tischhäuser (ca. −40 % BGF). Piktos M (Morph Gewerbe → Wald, Axonometrien).
+- Offen an die Nutzerin: Q1 überall 6 G?, Typologie A/B/C für 2.1, Auswahl N1–N6, DXF/DWG-Export aus Vectorworks.
 - Python im Container: `pip install shapely ezdxf opencv-python-headless pypdf rhino3dm bpy`.
 
 ## Skripte (Reihenfolge)

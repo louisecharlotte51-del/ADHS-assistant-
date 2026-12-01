@@ -53,7 +53,7 @@ button.copy:focus-visible{outline:2px solid var(--tit);outline-offset:2px}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<nav class="nav scroll" aria-label="Abschnitte"><a href="#plan">Plan</a><a href="#pruefung">Prüfung</a><a href="#treffpunkt">Treffpunkt 2.1/2.2</a><a href="#wasser">Wasser</a><a href="#vorschlaege">Vorschläge</a><a href="#piktos">Piktos</a><a href="#fragen">Offene Fragen</a></nav>
+<nav class="nav scroll" aria-label="Abschnitte"><a href="#plan">Plan</a><a href="#pruefung">Prüfung</a><a href="#typologien">Typologien 2.1/2.2</a><a href="#treffpunkt">Nutzungen 2.1/2.2</a><a href="#wasser">Wasser</a><a href="#vorschlaege">Vorschläge</a><a href="#piktos">Piktos</a><a href="#fragen">Offene Fragen</a></nav>
 
 <section class="band" id="plan"><div class="wrap kopf">
 <figure><a href="web/vorschlagsplan.jpg"><img src="web/vorschlagsplan.jpg" alt="Dein Vectorworks-Plan mit Vorschlagsebene: Bahnhofsrahmen, Wasserplatz, Werkhof, Sportpark, Waldlichtung, Quartiersplatz, Regengärten, Fingerbecken"></a><figcaption>Dein Plan (30.11.) + Vorschlagsebene · Nummern = Liste unten · Bild antippen für groß</figcaption></figure>
@@ -66,7 +66,7 @@ button.copy:focus-visible{outline:2px solid var(--tit);outline-offset:2px}
 <div><b>29 m</b><span>Kaltluftschneise Komturstraße frei</span></div>
 <div><b>35</b><span>Stellen mit knappen Abständen</span></div>
 </div>
-<div class="jetzt"><b>Als Nächstes:</b> Nutzungen für 2.1 und 2.2 auswählen (unten, N1–N6). Danach Plan als DXF/DWG aus Vectorworks – dann zeichne ich alles exakt in deine Geometrie.</div>
+<div class="jetzt"><b>Als Nächstes:</b> Typologie für 2.1 wählen (A, B oder C) und Nutzungen N1–N6 auswählen. Danach Plan als DXF/DWG aus Vectorworks – dann zeichne ich alles exakt in deine Geometrie.</div>
 <div class="dl"><a href="https://github.com/louisecharlotte51-del/ADHS-assistant-/raw/claude/stoic-fermat-pe2j98/stadtquartier-bergfrieden/konzept1/out5/vorschlagsplan.svg" target="_blank" rel="noopener">Vorschlagsplan als SVG (Ebenen)</a><a href="https://github.com/louisecharlotte51-del/ADHS-assistant-/raw/claude/stoic-fermat-pe2j98/stadtquartier-bergfrieden/konzept1/out5/nutzung_q2.svg" target="_blank" rel="noopener">Nutzungsplan 2.1/2.2 als SVG</a><a href="https://github.com/louisecharlotte51-del/ADHS-assistant-/raw/claude/stoic-fermat-pe2j98/stadtquartier-bergfrieden/konzept1/STAND5_vorschlaege.md" target="_blank" rel="noopener">Text zum Nachlesen</a></div>
 <p class="mut">Downloads öffnen sich über GitHub (eingeloggt).</p>
 </div></div></section>
@@ -93,8 +93,24 @@ Q1 als Gewerbehof gerechnet: EG volle Tiefe (gemessen 15–19 m) als Gewerbe, Ob
 </div>
 </div></section>
 
+<section class="band" id="typologien"><div class="wrap">
+<h2>Typologien am Quartiersplatz: vom Gewerbe zum Wald</h2>
+<p class="lead">Die Körnung wird von Feld zu Feld feiner. 2.2 nimmt die Platzkante mit einem Sockel und drei Köpfen. 2.1 ist ein Werkstatt-Kamm, der nach Süden abtreppt und sich in Punkthäuser auflöst.</p>
+<figure><a href="web/typologie_q2.jpg"><img src="web/typologie_q2.jpg" alt="Plan 2.1 und 2.2: drei T-Häuser 6-5-4 Geschosse mit Punkthäusern im Süden, Sockel mit drei Köpfen 4-5-6 Geschosse" loading="lazy"></a><figcaption>Variante A auf deinem Detailbild · Zahlen = Geschosse · deine Häuser blass dahinter</figcaption></figure>
+<figure class="breit"><img src="web/pikto_M.jpg" alt="Morph in sechs Axonometrien: Gewerbehof, Sockel und Köpfe, Werkstatt-Kamm, Waldhäuser, Alternativen Hofgruppen und Tischhäuser" loading="lazy"><figcaption>M · Morph-Reihe, M5 und M6 sind Alternativen für 2.1</figcaption></figure>
+<ul class="kurz breit">
+<li><b>2.2 Sockel + Köpfe:</b> eingeschossiger Sockel über das ganze Feld (Markthalle, Saal – N1/N2), Dach als Garten nach Süden mit Sitzstufen zum Platz. Darauf drei Köpfe, zur Komturstraße hin höher: 4 · 5 · 6 G.</li>
+<li><b>2.1 Werkstatt-Kamm:</b> drei T-Häuser. Kopf im Norden 6 G wie Q1, der Stiel treppt nach Süden auf 5 und 4 G ab, im EG Werkstätten und Ateliers (kleines Gewerbe als Fortsetzung von Q1). Am Ende steht ein Punkthaus 3 G wie im Wald. Zwischen den Stielen 25 m öffentliche Gartengassen zum Park. Kita im Ost-Stiel, dein Kiosk bleibt.</li>
+<li><b>Regeln erfüllt:</b> Stiele Nord–Süd (Kaltluft frei, Gärten mit Ost- und Westsonne), Abstände 0,4 H überall eingehalten, Köpfe stehen auf der Feldkante zum Platz (B1), Gassen öffentlich (B2, Z1).</li>
+</ul>
+<div class="scroll breit"><table>
+<thead><tr><th>Variante</th><th>Baukörper</th><th>BGF</th><th>Werkstatt, Markt, Kita</th><th>Wohnungen</th><th>Abstände knapp</th></tr></thead>
+<tbody><tr><td>A Sockel + Köpfe / Werkstatt-Kamm</td><td class="n">14</td><td class="n">21.555 m²</td><td class="n">5.104 m²</td><td class="n">ca. 187</td><td class="n">keine</td></tr><tr><td>B Sockel + Köpfe / Hofgruppen</td><td class="n">13</td><td class="n">13.905 m²</td><td class="n">2.397 m²</td><td class="n">ca. 131</td><td class="n">keine</td></tr><tr><td>C Sockel + Köpfe / Tischhäuser</td><td class="n">9</td><td class="n">15.045 m²</td><td class="n">2.397 m²</td><td class="n">ca. 144</td><td class="n">keine</td></tr><tr><td>heute (dein Plan)</td><td class="n">6</td><td class="n">23.676 m²</td><td class="n">0 m²</td><td class="n">ca. 269</td><td class="n">–</td></tr></tbody></table></div>
+<p class="mut">A hat 9 % weniger Baumasse als dein Plan, dafür mehr Arbeiten im Quartier. B und C sind lockerer (ca. −40 %) – eher als Bild für die Haltung, oder mit 1–2 Geschossen mehr.</p>
+</div></section>
+
 <section class="band" id="treffpunkt"><div class="wrap">
-<h2>Treffpunkt am Quartiersplatz: Vorschlag für 2.1 und 2.2</h2>
+<h2>Nutzungen am Quartiersplatz: Vorschlag für 2.1 und 2.2</h2>
 <p class="lead">Unten öffentlich, oben Wohnen. Die sechs Nutzungen sind ein Angebot – nimm, was passt, und tausch den Rest.</p>
 <figure><a href="web/nutzung_q2.jpg"><img src="web/nutzung_q2.jpg" alt="Nutzungsplan 2.1 und 2.2: Markthaus, Quartiershaus, Lernhaus, Kita im Park, Generationenhaus, Kiosk am Teich" loading="lazy"></a><figcaption>Auf deinem Detailbild · N1–N6</figcaption></figure>
 <div class="scroll breit"><table class="stack">
@@ -129,7 +145,8 @@ Q1 als Gewerbehof gerechnet: EG volle Tiefe (gemessen 15–19 m) als Gewerbe, Ob
 <h2>Offene Fragen an dich</h2>
 <ul class="kurz">
 <li><b>Q1:</b> Stimmen 6 Geschosse für alle Blöcke außer 1.4 Süd?</li>
-<li><b>Treffpunkt:</b> Welche von N1–N6 nimmst du für 2.1 und 2.2?</li>
+<li><b>Typologie:</b> A, B oder C für 2.1? (2.2 Sockel + Köpfe bei allen gleich)</li>
+<li><b>Nutzungen:</b> Welche von N1–N6 nimmst du für 2.1 und 2.2?</li>
 <li><b>Export:</b> Kannst du den Plan als DXF oder DWG aus Vectorworks exportieren?</li>
 </ul>
 </div></section>
