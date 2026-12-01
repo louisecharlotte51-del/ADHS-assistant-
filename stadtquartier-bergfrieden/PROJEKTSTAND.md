@@ -96,6 +96,8 @@ kleinere Retentionsbecken?, Piktos dazu.
   (T-Häuser 6 → 5 → 4 G, Punkthaus 3 G), BGF 21.555 m² (−9 % ggü. ihrem Plan), 5.104 m² Werkstatt/Markt/Kita, keine Abstandskonflikte.
   Alternativen B Hofgruppen, C Tischhäuser (ca. −40 % BGF). Piktos M (Morph Gewerbe → Wald, Axonometrien).
 - Offen an die Nutzerin: Q1 überall 6 G?, Typologie A/B/C für 2.1, Auswahl N1–N6, DXF/DWG-Export aus Vectorworks.
+- 01.12.: Bahnhofsplatz (Trichter, Einkaufsgasse A.1, Torhaus) + Feld 5.1 (Terrassenhäuser, Wasserrinnen) in `stand5_orte.py`,
+  Blätter `out5/vorschlag_bahnhof.png`, `out5/vorschlag_51.png`. (Die Blätter in `konzept2/` zu Bahnhof/Uferpark waren ein Missverständnis.)
 - Python im Container: `pip install shapely ezdxf opencv-python-headless pypdf rhino3dm bpy`.
 
 ## Konzept II „Höfe“ (01.12.) – `konzept2/`

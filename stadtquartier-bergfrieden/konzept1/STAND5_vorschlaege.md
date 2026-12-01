@@ -98,3 +98,14 @@ Herz = Quartiersplatz · Lunge = Feld + Bahnhof · Arterien = Wege · Kapillaren
 1. Q1: Stimmen 6 Geschosse für alle Blöcke außer 1.4 Süd?
 2. Typologie für 2.1: A, B oder C? Und welche Nutzungen von N1–N6?
 3. Export aus Vectorworks als DXF/DWG → dann zeichne ich alles exakt in deine Geometrie statt auf Screenshots.
+
+## 5 Bahnhofsplatz und Feld 5.1 (01.12., `stand5_orte.py`)
+Blätter: `out5/vorschlag_bahnhof.png/.svg`, `out5/vorschlag_51.png/.svg` (auf deinen Screenshots, Vorschlag als eigene Ebene).
+- **Bahnhofsplatz „vom Lotus in die Stadt“:** Platz mit lockerem Baumdach öffnet sich vom Lotus-Stiel wie ein Trichter.
+  Dein beiges A.1-Band wird Einkaufsgasse bis zur Komturstraße. Rahmen: Markthalle + Mobilitätshaus 4 G an der Straße (Nahversorger,
+  Radstation) mit Hochpunkt 12 G an der Westspitze; Bahnhofspassage 4 G an der A100 (Läden unter Arkade, Lärmschutz); Torhaus 10 G
+  am Eingang der Komturstraße. Erhöhte Querung (Tempo 20) in die Einkaufsstraße, zweite Querung in den Bahnhofsgarten A.2,
+  Weg weiter in die grüne Mitte von Q1. BGF ca. 12.100 m².
+- **Feld 5.1 „Wassergarten mit Terrassenhäusern“:** drei Häuser Nord–Süd, zum Kanal 5 → 4 → 3 G (Kaltluft frei, Dachterrassen),
+  zwei offene Wasserrinnen als Verlängerung der Becken-Arme, Rinne von deinem Teich an der Ader, Durchlass unter der Straße
+  zum Becken, Uferplatz mit Cafés, Läden zur Ader im westlichen Haus. BGF ca. 6.500 m².
