@@ -38,3 +38,12 @@ Tempelhof 14.300 m², Werkhof 12.200 m², an Plätzen 8.700 m².
 ## 3DM-Ebenen
 `EG_<Hoftyp>`, `OG_<Hoftyp>`, `EG_Aktivitaet`, `Quartiersgarage`, `Station`, `Kontext_Bestand` (Volumen) · `Hof_<Typ>`,
 `Boden_<Farbe>`, `Quartiersgarage_Flaeche` (Netze) · `Baeume` (Stamm + Kronenkreis). DWG: in Rhino „Speichern unter → DWG“.
+
+## Vorschläge 01.12.: Bahnhofsplatz und Uferpark (`vorschlag_orte.py`)
+Blätter: `out/vorschlag_bahnhofsplatz.png/.svg`, `out/vorschlag_uferpark.png/.svg` (auf deinem Lageplan, Vorschlag als eigene Ebene), Geometrie `out/vorschlag_orte.json`.
+- **Bahnhofsplatz = Ankunftstrichter:** Platz (ca. 4.700 m²) öffnet sich von den Brücken zur Südspitze; Teppich-Querung (Tempo 20) führt
+  links in die grüne Achse, rechts in die Einkaufsstraße. Rahmen: Markthalle + Mobilitätshaus 4 G (EG Nahversorger, Radstation),
+  Bahnhofshaus 3 G an den Gleisen (Arkade, Bäcker, Café), Torhaus 9 G an der Spitze (Café in der Südwestsonne). Baumdach im 9-m-Raster,
+  Wasserspiel, dein Grünstreifen als Bahnhofsgarten mit Kiosk. Dein mittleres Haus entfällt, damit der Blick frei bleibt.
+- **Uferpark:** Kante zur Hauptstraße aus zwei Uferhäusern (5 + 6 G, EG Restaurant, Bootsverleih, Club), Eventplatz mit Baumreihe,
+  flutbare Wiese (0,5 m tiefer), Uferterrassen mit Sitzstufen, Bootshaus/Kulturhalle 2 G am Steg, Ufergehölz bleibt, Diagonalweg bleibt.
