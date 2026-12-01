@@ -1,7 +1,7 @@
 """
 Stand 6 – alle Konzept-Piktos (K, W, S, M; ohne P) auf einem Blatt 130 × 90 cm quer, Designsystem wie die Blätter.
 Die Einzelkacheln aus out6/pikto_ai/<Serie>/ werden als Vektoren eingebettet (Gruppen je Kachel, für Illustrator).
-Ausgabe: out6/blatt_piktos_130x90.svg/.pdf/.png. Aufruf: python3 blatt_piktos6.py   (nach piktos6.py)
+Ausgabe: out6/blatt_piktos_130x90.svg/.pdf/.png und dasselbe skaliert auf A3 quer: out6/blatt_piktos_A3.svg/.pdf/.png. Aufruf: python3 blatt_piktos6.py   (nach piktos6.py)
 """
 import os, re, subprocess
 from piktos3 import C, FONT
@@ -47,10 +47,16 @@ def main():
         o.append("</g>")
     assert RAND + SPALTE + 6 * KB + 5 * LUECKE <= W - RAND + 1, "Kacheln passen nicht in die Blattbreite"
     o.append("</svg>")
-    open(ZIEL, "w", encoding="utf-8").write("".join(o))
-    print(ZIEL)
-    subprocess.run(["node", os.path.join(HIER, "werkzeuge", "svg_pdf.js"), os.path.dirname(ZIEL), ZIEL], check=True)
-    subprocess.run(["node", os.path.join(HIER, "werkzeuge", "shot2.js"), "3000", ZIEL.replace(".svg", ".png"), ZIEL], check=True)
+    svg = "".join(o)
+    hoch = W * 297 / 420                                  # A3 quer: gleiches Blatt, nur skaliert (Seitenverhältnis fast gleich)
+    a3 = (svg.replace(o[0], f'<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 {W} {hoch:.2f}" '
+                            f'font-family=\'{FONT}\'><rect width="{W}" height="{hoch:.2f}" fill="{C["papier"]}"/>'
+                            f'<g transform="translate(0,{(hoch - H) / 2:.2f})">', 1)[:-len("</svg>")] + "</g></svg>")
+    for ziel, inhalt in ((ZIEL, svg), (ZIEL.replace("130x90", "A3"), a3)):
+        open(ziel, "w", encoding="utf-8").write(inhalt)
+        print(ziel)
+        subprocess.run(["node", os.path.join(HIER, "werkzeuge", "svg_pdf.js"), os.path.dirname(ziel), ziel], check=True)
+        subprocess.run(["node", os.path.join(HIER, "werkzeuge", "shot2.js"), "3000", ziel.replace(".svg", ".png"), ziel], check=True)
 
 
 if __name__ == "__main__":
