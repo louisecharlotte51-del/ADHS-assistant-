@@ -205,8 +205,127 @@ def axo(ids, baeume=0, boden=C["salbeihell"], seed=1):
     return TY.axo(hs, feld, baeume, boden, seed)
 
 
+# ---------------------------------------------------------------- P Öffentlich – halböffentlich – halbprivat – privat (Regelwerk Kapitel P)
+STUFE = {"oeff": "#E3E8CB", "halboeff": "#F2ECD6", "halbpriv": "#F8DEDF", "priv": "#F1BABC", "haus": C["altrosa"]}
+S6 = json.load(open(os.path.join(HIER, "out6", "szene6.json")))
+
+
+def zonen():
+    """Zonen in Weltkoordinaten nach P1: halböffentlich (Hofgärten, Parkfeld, Gartenfelder, Wassergarten), halbprivat (Terrassen auf dem
+    Q1-Rücksprung, Mietergärten Q4), privat (Wohnhäuser + 3-m-Vorzone). Alles andere im Gebiet ist öffentlich."""
+    eg = unary_union([Polygon(k["ring"]).buffer(0) for k in S6["koerper"] if k["ebene"] == "EG_Gewerbe"])
+    og = unary_union([Polygon(k["ring"]).buffer(0) for k in S6["koerper"] if k["ebene"].startswith("OG_")])
+    wohnen = unary_union([g for i, g in HAUS.items() if GQ[i][0] not in ("1", "N")] + [og])
+    q4 = unary_union([g for i, g in HAUS.items() if GQ[i][0] == "4"])
+    felder = [Polygon(r).buffer(0) for r in D["felder"]]
+    hof = [g for f, g, w in BODEN if f == (0.86, 0.89, 0.75) and g.area > 4000]
+    q5 = unary_union([g for i, g in HAUS.items() if GQ[i][0] == "5"]).convex_hull.buffer(10)
+    halboeff = unary_union(hof + [f for f in felder if f.centroid.x > 90 and f.centroid.y > -140] + [q5])
+    halbpriv = unary_union([eg.difference(og), q4.buffer(7).difference(q4.buffer(3)).intersection(halboeff)])
+    priv = unary_union([g for i, g in HAUS.items() if GQ[i][0] not in ("1", "N")]).buffer(3).difference(unary_union([eg, og]))
+    gebiet = unary_union(list(HAUS.values()) + STATION).convex_hull.buffer(25)
+    return dict(oeff=gebiet, halboeff=halboeff.difference(priv), halbpriv=halbpriv.difference(wohnen), priv=priv.difference(wohnen),
+                haus=wohnen, gewerbe=eg)
+
+
+Z = zonen()
+
+
+def zonen_kachel(k, legende=False):
+    o = k.plan(blass=0.85, haeuser="grau")
+    for name in ("oeff", "halboeff", "halbpriv", "priv"):
+        o += geo(k.g(Z[name].intersection(k.rahmen)), STUFE[name], op=0.92)
+    o += geo(k.g(Z["halboeff"].intersection(k.rahmen)), stroke=C["ocker"], sw=0.8)          # Gärten im Kleinen lesbar machen
+    o += geo(k.g(Z["gewerbe"].intersection(k.rahmen)), C["grau05"], C["schwarz"], 0.6)
+    o += geo(k.g(Z["haus"].intersection(k.rahmen)), STUFE["haus"], C["schwarz"], 0.6)
+    for g in WASSER:
+        if g.intersects(k.rahmen):
+            o += geo(k.g(g), C["aqua"])
+    if legende:
+        o += geo(box(4, 4, 92, 74), C["weiss"], C["grau40"], 0.6)
+        for j, (name, wort) in enumerate((("oeff", "öffentlich"), ("halboeff", "halböffentlich"), ("halbpriv", "halbprivat"), ("priv", "privat"))):
+            y = 20 + j * 16
+            o += geo(box(8, y - 9, 22, y + 2), STUFE[name], C["schwarz"], 0.6) + text(27, y, wort, 10, C["schwarz"])
+    return o
+
+
+def schnitt_streifen(stufen, haus=None):
+    """Schemaschnitt: Geländestreifen in Zonenfarben von links nach rechts, Haus am Ende, Mensch geht hinein."""
+    o = geo(box(0, 0, 300, 300), C["weiss"]) + linie([(0, 200), (300, 200)], C["schwarz"], 1.5)
+    x = 0
+    for name, breite, wort in stufen:
+        o += geo(box(x, 200, x + breite, 214), STUFE[name]) + P5.schrift(x + breite / 2, 232, wort, 10)
+        x += breite
+    if haus:
+        o += geo(box(*haus), C["weiss"], C["schwarz"], 1.5) + geo(box(haus[0], haus[1], haus[2], haus[1] + 4), C["salbei"])
+    return o
+
+
+def p2():
+    o = schnitt_streifen([("oeff", 85, "Ader"), ("halboeff", 85, "Hofgarten"), ("halbpriv", 50, "Terrasse"), ("priv", 80, "Wohnung")], (220, 80, 300, 200))
+    o += P5.pfeil([(20, 186), (120, 186), (200, 186), (238, 150)], 3, C["altrosa"])
+    return o + text(150, 50, "immer Stufe für Stufe", 12, C["anthrazit"], anchor="middle")
+
+
+def p3():
+    o = geo(box(0, 0, 300, 300), C["weiss"])
+    for i, (x0, titel) in enumerate(((10, "Belag"), (108, "Stufe"), (206, "Hecke"))):
+        o += linie([(x0, 200), (x0 + 84, 200)], C["schwarz"], 1.5)
+        o += geo(box(x0, 200, x0 + 42, 212), STUFE["oeff"]) + geo(box(x0 + 42, 200, x0 + 84, 212), STUFE["halboeff"])
+        if i == 0:
+            for xx in range(x0 + 44, x0 + 84, 6):
+                o += linie([(xx, 200), (xx, 206)], C["anthrazit"], 0.8)
+        if i == 1:
+            o += geo(box(x0 + 42, 188, x0 + 84, 200), STUFE["halboeff"], C["schwarz"], 1.2)
+            o += text(x0 + 63, 182, "15–45 cm", 10, C["anthrazit"], anchor="middle")
+        if i == 2:
+            o += geo(affinity.scale(Point(x0 + 50, 178).buffer(12), 0.9, 1.25), C["salbei"], C["olivdunkel"], 1)
+            o += linie([(x0 + 70, 200), (x0 + 70, 160)], C["anthrazit"], 0.6, dash="2 2") + text(x0 + 66, 156, "≤ 1,2 m", 10, C["anthrazit"], anchor="end")
+        o += P5.schrift(x0 + 42, 240, titel, 11)
+    return o + text(150, 60, "kein Zaun", 13, C["altrosadunkel"], weight="bold", anchor="middle") + text(150, 78, "außer Kita, Badearm, Bahn", 11, C["anthrazit"], anchor="middle")
+
+
+def p4():
+    o = geo(box(0, 0, 300, 300), C["weiss"]) + linie([(0, 200), (300, 200)], C["schwarz"], 1.5)
+    o += geo(box(0, 200, 130, 214), STUFE["oeff"]) + geo(box(130, 200, 172, 214), STUFE["priv"])
+    o += geo(box(172, 60, 290, 200), C["weiss"], C["schwarz"], 1.5) + geo(box(172, 172, 290, 178), C["schwarz"])
+    for y in (95, 133):
+        o += linie([(172, y), (290, y)], C["schwarz"], 1)
+    o += geo(box(176, 180, 194, 194), C["aquahell"], C["schwarz"], 0.8)
+    o += geo(affinity.scale(Point(150, 188).buffer(10), 1.2, 1.1), C["salbei"], C["olivdunkel"], 1)
+    o += linie([(296, 200), (296, 178)], C["anthrazit"], 0.8) + text(294, 214, "0,6–0,9 m", 10, C["anthrazit"], anchor="end")
+    o += text(151, 232, "3 m", 10, C["anthrazit"], anchor="middle") + P5.schrift(65, 232, "Weg", 10)
+    o += linie([(185, 187), (60, 160)], C["altrosa"], 1.2, dash="3 3") + text(60, 150, "Augen auf den Weg", 10, C["altrosadunkel"])
+    return o
+
+
+def p5():
+    mitte = (-115, 147)
+    k = Kachel((mitte[0] - 75, mitte[1] - 75, mitte[0] + 75, mitte[1] + 75))
+    o = zonen_kachel(k)
+    for a, z in (((-185, 215), (-150, 185)), ((-50, 80), (-80, 110))):
+        o += k.pfeil([a, z], 3, C["altrosa"], glatt=False)
+    return o + k.schrift(-115, 150, "Hofgarten", 11)
+
+
+def p6():
+    k = Kachel((100, -110, 250, 40))
+    o = zonen_kachel(k)
+    return o + k.schrift(150, -40, "Gemeinschaftsgarten", 10)
+
+
+def main_p():
+    return P4.serie("pikto_P_oeffentlich_privat.svg", "Öffentlich, halböffentlich, privat", "Vier Stufen – vom Weg bis zur Wohnung (Regelwerk Kapitel P)", [
+        ("P1 Das ganze Quartier", "Öffentlich bis an die Felder, Gärten halböffentlich, Häuser privat.", zonen_kachel(GANZ, legende=True)),
+        ("P2 Trichter", "Vom Weg über den Garten zur Terrasse: keine Sprünge.", p2()),
+        ("P3 Schwellen", "Belag, Stufe oder Hecke zeigen die Grenze, kein Zaun.", p3()),
+        ("P4 Wohnen im EG", "Hochparterre oder 3 m Vorzone, Fenster zum Weg.", p4()),
+        ("P5 Hof in Q1", "Hofgarten halböffentlich, Terrasse auf dem Gewerbe halbprivat.", p5()),
+        ("P6 Gartenstadt Q4", "Wege öffentlich, Gemeinschaftsgarten halböffentlich.", p6())], "P")
+
+
 def main():
-    out = [P4.serie("pikto_K_kreislauf.svg", "Herzkreislauf", "Das Quartier funktioniert wie ein Körper – auf deinem Plan", [
+    out = [main_p(), P4.serie("pikto_K_kreislauf.svg", "Herzkreislauf", "Das Quartier funktioniert wie ein Körper – auf deinem Plan", [
         ("K1 Herz", "Die Mitte am Spielplatz: Wasserkette, Achse und Ader treffen sich.", k1()),
         ("K2 Lunge", "Vom Feld über den Kreisel: Frischluft und Menschen kommen an.", k2()),
         ("K3 Arterien", "Ader, Achse und Wege bringen Menschen in jedes Quartier.", k3()),

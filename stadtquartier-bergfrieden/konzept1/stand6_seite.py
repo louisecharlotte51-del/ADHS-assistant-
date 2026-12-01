@@ -24,7 +24,7 @@ def main():
                     f'<td class="n">{("+" if r["saldo_m3"] > 0 else "−") + str(abs(r["saldo_m3"]))}</td></tr>' for r in R.values())
     bed, sp = sum(r["bedarf_m3"] for r in R.values()), sum(r["speicher_m3"] for r in R.values())
     pikto = [("K", "Herzkreislauf – das Konzept auf deinem Plan"), ("W", "Wasser trocken und nach Starkregen"), ("S", "Besondere Orte"),
-             ("M", "Vom Gewerbe zum Wald – deine Häuser als Volumen")]
+             ("M", "Vom Gewerbe zum Wald – deine Häuser als Volumen"), ("P", "Öffentlich, halböffentlich, privat")]
     seite = f'''<!DOCTYPE html>
 <html lang="de">
 <head>

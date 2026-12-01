@@ -296,6 +296,10 @@ Gesamt ca. 1.900 Wohnungen · Kaltluft 29–37 m frei · 39 Stellen knapp nach B
 
 *GFZ auf die Hülle der Häuser + 15 m (das PDF enthält keine Feldgrenzen).
 
+## Pikto P
+
+`out6/pikto/pikto_P_oeffentlich_privat.svg` (Einzelkacheln für Illustrator in `out6/pikto_ai/P/`).
+
 ## Schnitte
 
 `out6/schnitt_AA_500.pdf` (Hof · Wasserkette · Hof · Ader) und `out6/schnitt_BB_500.pdf` (Fingerbecken · Wassergarten · Achse · Gartenstadt), M 1:500.

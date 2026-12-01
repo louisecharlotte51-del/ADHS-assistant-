@@ -240,6 +240,7 @@ def md():
     o += ["## Kennwerte (Stand 6, Geschosse nach G3)", "", kennwerte_md(), "",
           f"Gesamt ca. {de(round(we, -1))} Wohnungen · Kaltluft {KALT} frei · {len(P['abstand'])} Stellen knapp nach B3 (vor allem Q1-Hofecken und Q3-Waldhäuser).",
           "", "*GFZ auf die Hülle der Häuser + 15 m (das PDF enthält keine Feldgrenzen).", "",
+          "## Pikto P", "", "`out6/pikto/pikto_P_oeffentlich_privat.svg` (Einzelkacheln für Illustrator in `out6/pikto_ai/P/`).", "",
           "## Schnitte", "", "`out6/schnitt_AA_500.pdf` (Hof · Wasserkette · Hof · Ader) und `out6/schnitt_BB_500.pdf` "
           "(Fingerbecken · Wassergarten · Achse · Gartenstadt), M 1:500."]
     return "\n".join(o) + "\n"
@@ -260,6 +261,8 @@ def seite():
         if k == "P":
             extra = '<div class="stufen" role="img" aria-label="Vier Stufen von öffentlich bis privat">' + "".join(
                 f'<div style="background:{f}"><b>{e(n)}</b><span>{e(b)}</span></div>' for n, f, b in STUFEN) + "</div>"
+            extra += ('<figure class="breit"><a href="web/pikto_P.jpg"><img src="web/pikto_P.jpg" alt="Pikto-Reihe P: Zonen im ganzen Quartier, Trichter, '
+                      'Schwellen, Wohnen im EG, Hof in Q1, Gartenstadt Q4" loading="lazy"></a><figcaption>Pikto P · öffentlich, halböffentlich, halbprivat, privat</figcaption></figure>')
         regel = "".join(f'<article class="regel"><h3><span>{e(c)}</span>{e(t)}</h3><p>{e(s)}</p></article>' for c, t, s in regeln)
         kap += (f'<section class="band" id="{k}"><div class="wrap"><h2>{k} · {e(titel)}</h2><p class="lead">{e(intro)}</p>{extra}'
                 f'<div class="regeln">{regel}</div></div></section>')
