@@ -98,6 +98,12 @@ kleinere Retentionsbecken?, Piktos dazu.
 - Offen an die Nutzerin: Q1 überall 6 G?, Typologie A/B/C für 2.1, Auswahl N1–N6, DXF/DWG-Export aus Vectorworks.
 - Python im Container: `pip install shapely ezdxf opencv-python-headless pypdf rhino3dm bpy`.
 
+## Konzept II „Höfe“ (01.12.) – `konzept2/`
+Lagepläne der Nutzerin (ArchiCAD-PDF, Vektor) in `konzept2/pdf/`. `einlesen_pdf.py` → `modell_hoefe.py` → `blender_hoefe.py --render`.
+Ergebnis: `konzept2/out/konzept2_hoefe.3dm`, `.blend`, `konzept2_luft.png`. Höhen nach Hoftyp (Annahme, siehe `konzept2/README.md`):
+Gewerbehof 6 G (EG 5 m, OG 3 m Rücksprung), Naturhof 5, Nachbarschaftshof 4, Gartenhof 4, Tempelhof 5. BGF ca. 222.000 m².
+Offen: Höhen je Hoftyp bestätigen; Quartiersgaragen als Hofdeck (2 G) richtig?
+
 ## Skripte (Reihenfolge)
 1. `entwurf.py` Gerüst (Adern, Baufelder, Phasen) aus `daten/` (Geoportal Berlin, EPSG:25833)
 2. `varianten.py` V1–V5 · `varianten2.py` V6–V8 · `nutzungen.py` Nutzungen · `typologien.py` S1–S6

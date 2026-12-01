@@ -31,11 +31,15 @@ def bild(name):
 
 
 def einpassen(im):
-    """Matrix Welt (lokal, m) -> Bildpixel."""
-    H, W = im.shape[:2]
-    mask = (np.abs(im - BEIGE).sum(2) < 12).astype(np.uint8)
-    allp = np.vstack(BESTAND); x0, y0 = allp.min(0) - 400; x1, y1 = allp.max(0) + 400     # Rand: Screenshot zeigt mehr als den Bestand
-    rot = np.deg2rad(1.25)                                            # Ansicht in Vectorworks leicht gedreht
+    """Matrix Welt (lokal, m) -> Bildpixel (Bestand = beige)."""
+    return einpassen_maske((np.abs(im - BEIGE).sum(2) < 12).astype(np.uint8))
+
+
+def einpassen_maske(mask, drehung=1.25, massstaebe=np.arange(1.3, 4.6, 0.04)):
+    """Matrix Welt (lokal, m) -> Pixel einer Bestandsmaske (1 = Bestandsgebäude). drehung: grobe Startdrehung in Grad."""
+    H, W = mask.shape
+    allp = np.vstack(BESTAND); x0, y0 = allp.min(0) - 400; x1, y1 = allp.max(0) + 400     # Rand: Bild zeigt mehr als den Bestand
+    rot = np.deg2rad(drehung)                                         # Vectorworks-Ansicht der Nutzerin: 1,25°
     R = np.array([[np.cos(rot), -np.sin(rot)], [np.sin(rot), np.cos(rot)]])
 
     def canvas(s):
@@ -49,7 +53,7 @@ def einpassen(im):
     k = 0.5
     tm = cv2.resize(mask.astype(np.float32), None, fx=k, fy=k)
     best = None
-    for s in np.arange(1.3, 4.6, 0.04):
+    for s in massstaebe:
         can, A, off = canvas(s * k)
         if can.shape[0] < tm.shape[0] or can.shape[1] < tm.shape[1]:
             continue
