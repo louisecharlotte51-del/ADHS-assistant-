@@ -31,7 +31,7 @@ def linien(bgr, gruen):
     g = cv2.cvtColor(cv2.bilateralFilter(bgr, 9, 40, 9), cv2.COLOR_BGR2GRAY).astype(np.float32) / 255
     g1, g2 = cv2.GaussianBlur(g, (0, 0), 1.1), cv2.GaussianBlur(g, (0, 0), 1.1 * 1.6)
     d = g1 - 0.985 * g2
-    fein = 1 - np.clip(np.where(d >= -0.006, 1.0, 1 + np.tanh(70 * (d + 0.006))), 0, 1)
+    fein = 1 - np.clip(np.where(d >= -0.0045, 1.0, 1 + np.tanh(80 * (d + 0.0045))), 0, 1)
     fein *= 1 - 0.9 * glatt(cv2.GaussianBlur(gruen, (0, 0), 4), 0.2, 0.6)      # kein Gekritzel in Wiese und Laub
     tinte = np.maximum(np.clip(kanten * 1.3, 0, 1) * 0.75 * (1 - 0.85 * gruen), fein)
     dx, dy = (rauschen(h, w, 40, 1) - 0.5) * 3.0, (rauschen(h, w, 40, 2) - 0.5) * 3.0   # Hand: leicht verschoben
@@ -71,6 +71,26 @@ def feder(tinte):
         q = q[::3] + r.normal(0, 0.35, (len(q[::3]), 2))
         dick = 1 if len(c) < 120 else 2
         cv2.polylines(blatt, [(q * 16).astype(np.int32)], False, 255, dick, cv2.LINE_AA, 4)
+    return blatt.astype(np.float32) / 255
+
+
+def schraffur(wiese, val, h, w):
+    """Lockere Grasbüschel: je 3–5 gefächerte Striche von einem Fußpunkt, vorne größer und häufiger."""
+    blatt = np.zeros((h, w), np.uint8)
+    r = np.random.default_rng(21)
+    n = 0
+    while n < 520:
+        x, y = int(r.uniform(0, w)), int(h * (0.45 + 0.55 * r.random() ** 0.6))
+        if y >= h or wiese[y, x] < 0.6 or val[y, x] > 0.62:
+            continue
+        n += 1
+        L = (7 + 20 * (y / h - 0.45) / 0.55) * r.uniform(0.8, 1.25)
+        for k in range(r.integers(3, 6)):
+            a = np.radians(-90 + r.uniform(-28, 28))
+            l = L * r.uniform(0.6, 1.1)
+            x0 = x + r.uniform(-2, 2)
+            p1 = (int((x0 + np.cos(a) * l) * 16), int((y + np.sin(a) * l) * 16))
+            cv2.line(blatt, (int(x0 * 16), y * 16), p1, 200, 1, cv2.LINE_AA, 4)
     return blatt.astype(np.float32) / 255
 
 
@@ -130,14 +150,14 @@ def main(ein, aus):
     grob = 1 - np.clip(np.where(d >= -0.012, 1.0, 1 + np.tanh(45 * (d + 0.012))), 0, 1)
     frei = maske(h, w, FIGUREN, blur=6)                                     # Radfahrer: volle Linien, keine Lasur
     ruhig = wiese * (1 - frei)                                               # in der Wiese fast keine Striche (sonst Pickel)
-    tinte = np.maximum(tinte * (1 - 0.95 * ruhig), grob * 0.85 * (1 - 0.7 * ruhig))
+    tinte = np.maximum(tinte * (1 - 0.6 * ruhig), grob * 0.95 * (1 - 0.35 * ruhig))   # mehr Striche, auch in der Wiese
     tinte = np.clip(tinte * 1.1, 0, 1)
     n, lab, st, _ = cv2.connectedComponentsWithStats((tinte > 0.3).astype(np.uint8), 8)         # Krümel entfernen: nur zusammenhängende Striche
-    klein = (st[:, cv2.CC_STAT_AREA] < 90) | (np.maximum(st[:, cv2.CC_STAT_WIDTH], st[:, cv2.CC_STAT_HEIGHT]) < 14)   # Punkte und Krümel weg
+    klein = (st[:, cv2.CC_STAT_AREA] < 45) | (np.maximum(st[:, cv2.CC_STAT_WIDTH], st[:, cv2.CC_STAT_HEIGHT]) < 10)   # Punkte und Krümel weg
     klein[0] = False
     behalten = ((lab > 0) & ~klein[lab]).astype(np.uint8)
     tinte *= cv2.dilate(behalten, np.ones((3, 3), np.uint8)).astype(np.float32)   # auch blasse Reste außerhalb der Striche weg
-    tinte = cv2.GaussianBlur(tinte, (0, 0), 0.5) * rand_linie   # feder() getestet: wirkt wurmig, daher aus
+    tinte = np.maximum(cv2.GaussianBlur(tinte, (0, 0), 0.5), schraffur(wiese, val, h, w)) * rand_linie   # feder() getestet: wurmig, aus
     stift = np.array([0.20, 0.21, 0.22], np.float32)
     bild = bild * (1 - tinte[..., None] * 0.88) + stift * (tinte[..., None] * 0.88)
     bild *= (1 - 0.025 * (rauschen(h, w, 6, 11) - 0.5))[..., None]          # ganz leise Papierstruktur, kein Korn
