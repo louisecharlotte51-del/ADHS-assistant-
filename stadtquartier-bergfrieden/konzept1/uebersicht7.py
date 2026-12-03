@@ -25,7 +25,12 @@ GEWERBE_EG = "#E9A6B5"
 LACHS = "#F2A38F"
 
 
+MITTE_GEWERBE = min(P.BLOECKE, key=lambda b: b["mitte"].distance(Point(19, 65)))["hof"].buffer(8)   # Hof rechts neben dem Herz (Schule) gehört zu den Gewerbehöfen
+
+
 def zone(g):
+    if MITTE_GEWERBE.contains(g.centroid):
+        return "GEWERBEHÖFE"
     y = g.centroid.y
     return "GEWERBEHÖFE" if y > 84 else "KLAMMERN" if y < -60 else "GARTENHÖFE"
 
