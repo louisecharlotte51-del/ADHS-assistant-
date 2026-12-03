@@ -16,7 +16,7 @@ ZIEL = os.path.join(O7, "illustrator")
 NS = "http://www.w3.org/2000/svg"
 ET.register_namespace("", NS)
 PT_JE_MM = 72 / 25.4
-QUELLEN = [("Schnitte", "schnitt_*_500*.svg"), ("Schnitte", "schnittfuehrung_M2000.svg"), ("Piktos_Reihen_Vorschau", "pikto/pikto_*.svg"),
+QUELLEN = [("Schnitte", "schnitt_*_500*.svg"), ("Schnitte", "schnittfuehrung_M2000.svg"), ("Uebersicht", "uebersicht_hoefe.svg"), ("Piktos_Reihen_Vorschau", "pikto/pikto_*.svg"),
            *[(f"Piktos_einzeln/{s}", f"pikto_ai/{s}/*.svg") for s in "KVRTUOWN"]]
 
 
