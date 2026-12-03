@@ -32,12 +32,15 @@ def hoehe(G, gewerbe):
 
 
 def koerper():
+    global VORNE_IDS, SONDER
+    from piktos7 import VORNE_IDS, SCHULE_IDS, HALLE_ID, BAD_IDS          # gleiche Regel wie im Nutzungs-Pikto
+    SONDER = SCHULE_IDS | BAD_IDS | {HALLE_ID}
     out = []
     for h in D["haeuser"]:
         g = Polygon(h["ring"]).buffer(0)
         z, G = zone(g), h["G"]
         ring = list(g.exterior.coords)
-        if z == "Gewerbeader":
+        if (z == "Gewerbeader" or h["id"] in VORNE_IDS) and h["id"] not in SONDER:      # Gewerbe im EG: oben an der Gewerbeader + vorne an den Achsen
             out.append(dict(ring=ring, z0=0, z1=EG_GEWERBE, ebene="EG_Gewerbe", name="Gewerbe EG", typ=z, G=G, id=h["id"]))
             out.append(dict(ring=ring, z0=EG_GEWERBE, z1=hoehe(G, True), ebene="OG_" + z, name=f"{z} {G} G", typ=z, G=G, id=h["id"]))
         else:

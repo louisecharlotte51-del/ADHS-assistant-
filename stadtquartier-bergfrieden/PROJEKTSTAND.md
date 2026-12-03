@@ -107,7 +107,12 @@ an der Gewerbeader y > 84) → `../konzept2/blender_hoefe.py --szene out7/szene7
 → `schnitte7.py` (A–A' 274 mm / B–B' 423 mm, genau die Rahmen der Vorlage, M 1:500) → `piktos7.py` (36 Piktos K/V/R/O/W/N, Einzeln in
 `out7/pikto_ai/`) → `blatt_piktos7.py` (Gesamtblatt 130×90 + A3) → `illustrator7.py` (alle 45 SVGs Illustrator-tauglich in `out7/illustrator/` + `illustrator_stand7.zip`:
 pt statt mm, Freistellung als 2 Textobjekte, Schnitte mit Ebenen Himmel/Hintergrund/Gelände/Gebäude/Bäume/Menschen/Beschriftung). BGF ca. 277.700 m², davon Gewerbe-EG 17.500 m².
-Annahmen: Höfe öffentlich durchwegbar, nur Gemeinschaftsgärten halböffentlich (abends zu); 2 Häuser ohne Ziffer → nächste Ziffer;
+Rückmeldung 03.12. abends (umgesetzt): Piktos nur noch einzeln (kein Gesamtblatt), K1 Herz mit Grünverbindungen zu Kanal/Parks,
+K3 Bewegungsader neu, V2 = Außenachsen + Einbiegen, R1 = Bautiefe + Eingang, R3 = öffentliches EG (Gewerbe + Plätze + Wasserader),
+T1–T3 Typologie-Axos (Klammern unten, Gartenhöfe Mitte, Gewerbehöfe oben), U1 Nutzungs-Axo. Gewerbe-EG jetzt oben an der Gewerbeader
+UND vorne an den Achsen (VORNE_IDS in piktos7, auch im 3D und in den Schnitten), Schule = Häuser 24/29/32, Eventhalle = 44.
+Öffentlichkeit: Gärten + Gewerbehöfe halböffentlich (nachts zu), Wasseradern/Plätze öffentlich; Gärten = nur von Häusern umschlossenes Dunkelgrün.
+Annahmen (älter): Höfe außerhalb Gewerbe öffentlich durchwegbar; 2 Häuser ohne Ziffer → nächste Ziffer;
 Herz-Dach schematisch (im PDF Bild); Querstraßen-Lage genähert; Bewegungsader-Spuren im Pikto V1 überzeichnet.
 
 ## Konzept I, Stand 6 (01.12.) – überarbeiteter Plan „Grüne Adern CAD“

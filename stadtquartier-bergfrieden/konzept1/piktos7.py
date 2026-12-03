@@ -34,7 +34,13 @@ GRUEN_F = {(0.76, 0.8, 0.58), (0.8, 0.85, 0.67), (0.86, 0.89, 0.75), (0.78, 0.84
 ADERN = unary_union([g for f, g, w in BODEN if (f in GRUEN_F or w) and g.area > 150]).intersection(QUARTIER).difference(GEB.buffer(1))
 ADERN = unary_union([t for t in getattr(ADERN, "geoms", [ADERN]) if t.area > 300])
 WASSER = [g for f, g, w in BODEN if w and g.intersects(QUARTIER.buffer(60))]
-GAERTEN = [g for f, g, w in BODEN if f == (0.56, 0.62, 0.33) and g.area > 300 and g.intersects(QUARTIER)]
+def _umschlossen(g):
+    ring = g.buffer(8).difference(g)
+    return ring.intersection(GEB.buffer(2)).area / ring.area
+
+
+# Gemeinschaftsgärten = dunkelgrüne Flächen, die von Häusern umschlossen sind (gleiches Grün liegt auch frei in den Adern: das ist öffentlich)
+GAERTEN = [g for f, g, w in BODEN if f == (0.56, 0.62, 0.33) and g.area > 300 and g.intersects(QUARTIER) and _umschlossen(g) > 0.5]
 PLAETZE = [g for f, g, w in BODEN if f == (0.88, 0.67, 0.47) and g.intersects(QUARTIER)]
 EINGAENGE = [g.centroid for f, g, w in BODEN if f == (0.34, 0.38, 0.19) and g.area < 60 and g.intersects(QUARTIER)]
 RAD = [g for f, g, w in BODEN if f == (0.49, 0.7, 0.71) and g.intersects(QUARTIER.buffer(30))]
@@ -422,36 +428,353 @@ def ort(ausschnitt, labels):
     return o
 
 
+# ================================================================ Stand 7b (Rückmeldung 03.12. abends)
+def _blatt_n(datei, titel, untertitel, kacheln):
+    """Wie piktos3.blatt, aber für 1–7 Kacheln (Reihenvorschau; die Einzelkacheln liegen in out7/pikto_ai)."""
+    T, G, KOPF, H = P3.T, P3.G, P3.KOPF, P3.H
+    W = G + len(kacheln) * (T + G)
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{P3.n(W / 2)}mm" height="{P3.n(H / 2)}mm" viewBox="0 0 {W} {H}" font-family=\'{P3.FONT}\'>',
+         f'<defs><clipPath id="k"><rect width="{T}" height="{T}"/></clipPath></defs>',
+         f'<rect width="{W}" height="{H}" fill="{C["papier"]}"/>',
+         text(G, 58, titel, 34, C["altrosadunkel"], weight=500), text(G, 90, untertitel, 18, C["altrosadunkel"])]
+    for i, (kt, satz, body) in enumerate(kacheln):
+        x = G + i * (T + G)
+        o.append(f'<g transform="translate({x},{KOPF})"><rect width="{T}" height="{T}" fill="{C["weiss"]}"/>'
+                 f'<g clip-path="url(#k)">{body}</g><rect width="{T}" height="{T}"{P3.attr(stroke=C["grau40"], sw=0.6)}/></g>')
+        o.append(text(x, KOPF + T + 28, kt.upper(), 14, weight="bold", ls="0.06em"))
+        for j, z in enumerate(P3.umbruch(satz)):
+            o.append(text(x, KOPF + T + 49 + 17 * j, z, 13))
+    o.append("</svg>")
+    pfad = os.path.join(P3.OUT, datei)
+    open(pfad, "w", encoding="utf-8").write("\n".join(o))
+    return pfad
+
+
+P3.blatt = _blatt_n
+
+
+import piktos3c as P3c
+from shapely.geometry.polygon import orient
+
+S7 = json.load(open(os.path.join(HIER, "out7", "szene7.json")))
+KOERPER = {}
+for _k in S7["koerper"]:
+    KOERPER.setdefault(_k["id"], []).append(_k)
+GEWERBE_IDS = {i for i, g in HAUS.items() if g.centroid.x < 74 and g.centroid.y > 84}            # Gewerbeader oben (wie stand7_modell)
+_ACHSEN = [LineString([(X_W, -300), (X_W, 400)]), LineString([(X_O, -300), (X_O, 400)]),
+           LineString([(achse_x(-300), -300), (achse_x(400), 400)])]
+VORNE_IDS = {i for i, g in HAUS.items() if min(g.distance(l) for l in _ACHSEN) < 22 and g.centroid.y > -215}   # vordere Häuser an den Achsen
+SCHULE_IDS, HALLE_ID = {24, 29, 32}, 44                                                     # Häuser am Schulhof (Plan: „Schul-Kapillar“)
+BAD_IDS = {i for i, g in HAUS.items() if g.distance(Point(NIERE)) < 70}
+GEWERBEHOEFE = []
+for _b in BLOECKE:
+    _ids = [i for i in _b["ids"] if i in GEWERBE_IDS]
+    if len(_ids) >= 2:
+        _h = unary_union([HAUS[i] for i in _ids]).convex_hull.buffer(-1).difference(GEB.buffer(1.5))
+        GEWERBEHOEFE += [t for t in getattr(_h, "geoms", [_h]) if t.area > 150]
+GELB = "#F3C75B"
+
+
+def nutzung(i):
+    """Nutzung eines Hauses: (EG, OG)."""
+    if i in SCHULE_IDS:
+        return "Schule", "Schule"
+    if i == HALLE_ID:
+        return "Eventhalle", "Eventhalle"
+    if i in BAD_IDS:
+        return "Bad", "Bad"
+    return ("Gewerbe" if i in GEWERBE_IDS | VORNE_IDS else "Wohnen"), "Wohnen"
+
+
+NFARBE = {"Gewerbe": C["altrosa"], "Wohnen": C["weiss"], "Schule": "#F3D9A6", "Eventhalle": C["petrol"], "Bad": C["aqua"]}
+
+
+def k1b():
+    """Herz + Grünverbindungen zum Kanal und zu den Parks links und rechts."""
+    k = GANZ; o = grund(k)
+    o += geo(k.g(ADERN), C["salbei"], op=0.55)
+    wege = {"West": [HERZ, (-95, -75), (-160, -64), (-202, -60)], "Ost": [HERZ, (60, -62), (160, -72), (297, -70)],
+            "Kanal": [HERZ, (10, -110), (50, -190), (95, -262), (125, -312)]}
+    for pts in wege.values():
+        o += k.pfeil(pts, 9, C["oliv"])
+    u, v = k.p(*HERZ)
+    for r, op in ((30, 0.15), (20, 0.3), (11, 0.6)):
+        o += kreis(u, v, r, C["altrosa"], op=op)
+    o += kreis(u, v, 5.5, C["altrosadunkel"])
+    return o + s(k, HERZ[0] - 2, HERZ[1] + 42, "Quartiersherz", 10.5) + s(k, -150, -40, "Park West", 9.5, C["olivdunkel"]) \
+        + s(k, 240, -50, "Park Ost", 9.5, C["olivdunkel"]) + s(k, 40, -290, "Teltowkanal", 9.5, C["petrol"])
+
+
+def k_bewegung():
+    """Bewegungsader neben der Aorta: Rückgrat für Auto, Rad und Fuß."""
+    k = GANZ; o = grund(k, blass=0.85)
+    o += geo(k.g(ADERN), C["salbei"], op=0.35) + k.pfeil(AORTA, 4, C["salbei"])
+    y0, y1 = -215, 335
+    band = Polygon([(achse_x(y0) - 22, y0), (achse_x(y1) - 22, y1), (achse_x(y1) + 22, y1), (achse_x(y0) + 22, y0)])   # im Pikto überzeichnet (real ca. 25 m)
+    o += geo(k.g(band), C["anthrazit"], op=0.85)
+    o += linie([k.p(achse_x(y0), y0), k.p(achse_x(y1), y1)], C["aqua"], 2.2)
+    o += k.pfeil([(achse_x(300) - 12, 300), (achse_x(-180) - 12, -180)], 1.8, C["weiss"], glatt=False)
+    o += k.pfeil([(achse_x(-180) + 12, -180), (achse_x(300) + 12, 300)], 1.8, C["weiss"], glatt=False)
+    return o + s(k, 175, 300, "Bewegungsader", 11) + text(*k.p(175, 276), "Auto · Rad · Fuß", 9, C["anthrazit"], anchor="middle") \
+        + s(k, -110, 300, "Aorta", 10, C["olivdunkel"])
+
+
+def v_aussen_einbiegen():
+    """Außenachsen mit Gegenverkehr + Querstraßen, die nur zur Bewegungsader hin führen."""
+    k = GANZ; o = grund(k, blass=0.85) + strassen(k, 4, C["grau40"])
+    for x, (y0, y1) in ((X_W, Y_W), (X_O, Y_O)):
+        ym = (y0 + y1) / 2
+        o += k.pfeil([(x - 6, ym + 70), (x - 6, ym - 70)], 3.5, C["altrosadunkel"], glatt=False)
+        o += k.pfeil([(x + 6, ym - 70), (x + 6, ym + 70)], 3.5, C["altrosadunkel"], glatt=False)
+    for y in (Y_W[0], Y_MITTE_W, Y_W[1]):
+        o += k.pfeil([(X_W + 12, y), (achse_x(y) - 20, y), (achse_x(y) - 6.4, y - 18)], 3, C["altrosa"])
+    for y in Y_O:
+        o += k.pfeil([(X_O - 12, y), (achse_x(y) + 20, y), (achse_x(y) + 6.7, y + 18)], 3, C["altrosa"])
+    o += k.pfeil([(achse_x(250) - 6.4, 250), (achse_x(-150) - 6.4, -150)], 2.5, C["anthrazit"], glatt=False)
+    o += k.pfeil([(achse_x(-150) + 6.7, -150), (achse_x(250) + 6.7, 250)], 2.5, C["anthrazit"], glatt=False)
+    return o + s(k, X_W + 45, Y_W[1] + 25, "Gegenverkehr ⇅", 9) + s(k, X_O - 35, Y_O[1] + 25, "Gegenverkehr ⇅", 9) \
+        + s(k, -70, Y_MITTE_W + 18, "einbiegen →", 9) + s(k, 175, Y_O[1] - 22, "← einbiegen", 9)
+
+
+def r_tiefe_eingang():
+    """Bautiefe 18/14 m und Eingang 5 m hinter der Baugrenze in einem Bild."""
+    o = geo(box(0, 0, 300, 300), C["weiss"]) + geo(box(0, 0, 40, 300), C["grau05"]) + geo(box(40, 268, 300, 300), C["grau05"])
+    o += P6.P3.linie([(20, 30), (20, 268)], C["grau40"], 1, dash="6 5")
+    o += k_pf([(13, 190), (13, 90)]) + k_pf([(27, 90), (27, 190)])
+    o += geo(box(52, 30, 106, 250), C["weiss"], C["schwarz"], 1.5)                                   # 18 m = 54 (3 px/m)
+    o += geo(box(106, 30, 250, 72), C["weiss"], C["schwarz"], 1.5)                                   # 14 m = 42
+    unten = Polygon([(106, 208), (250, 208), (250, 250), (205, 250), (205, 235), (165, 235), (165, 250), (106, 250)])   # Eingang 5 m = 15 zurück
+    o += geo(box(106, 72, 250, 208), C["salbeihell"]) + geo(unten, C["weiss"], C["schwarz"], 1.5) + geo(box(165, 235, 205, 250), C["sandhell"])
+    o += P6.P3.linie([(106, 250), (262, 250)], C["altrosa"], 1.2, dash="6 4")
+    o += P3.linie([(177, 258), (185, 243), (193, 258)], None, None, close=True).replace('fill="none"', f'fill="{C["olivdunkel"]}"')
+    o += masskette(52, 20, 106, 20, "18 m") + masskette(262, 30, 262, 72, "14 m") + masskette(214, 235, 214, 250, "5 m")
+    return o + text(20, 290, "Achse", 10, C["anthrazit"], anchor="middle") + text(178, 145, "Hof", 12, C["olivdunkel"], anchor="middle") \
+        + text(150, 288, "Weg", 10, C["anthrazit"], anchor="middle") + text(285, 262, "Baugrenze", 8.5, C["altrosadunkel"], anchor="end")
+
+
+def r_oeffentliche_eg():
+    """Öffentliche Erdgeschosse: Gewerbe oben und vorne, Läden an den Plätzen zur Wasserader."""
+    k = GANZ; o = grund(k, blass=0.8)
+    for g in WASSER:
+        if g.intersects(QUARTIER):
+            o += geo(k.g(g.buffer(2)), C["aqua"], C["petrol"], 0.5)
+    for g in PLAETZE:
+        o += geo(k.g(g), GELB, C["ocker"], 0.5)
+    for i, g in HAUS.items():
+        if nutzung(i)[0] == "Gewerbe":
+            o += geo(k.g(g), C["altrosa"], C["altrosadunkel"], 0.5)
+    for g in PLAETZE:
+        if g.area > 150:
+            u, v = k.p(g.centroid.x, g.centroid.y)
+            o += kreis(u, v, 2.2, C["altrosadunkel"])
+    x, y = LAB["Gewerbeader"]
+    o += s(k, x, y + 14, "Gewerbeader", 9.5) + s(k, LAB["Wasserader"][0], LAB["Wasserader"][1] - 10, "Wasserader", 9.5, C["petrol"])
+    for j, (f, t) in enumerate(((C["altrosa"], "Gewerbe im EG"), (GELB, "Platz mit Läden"), (C["aqua"], "Wasserader"))):
+        o += geo(box(196, 12 + j * 16, 208, 22 + j * 16), f, C["schwarz"], 0.4) + text(213, 21 + j * 16, t, 9, C["schwarz"])
+    return o
+
+
+# ---------------------------------------------------------------- Öffentlichkeit neu
+def zonen(k, legende=False, nacht=False):
+    o = geo(k.g(QUARTIER.intersection(k.rahmen)), STUFE["oeff"])
+    for g in WASSER:
+        if g.intersects(k.rahmen) and g.intersects(QUARTIER):
+            o += geo(k.g(g.buffer(1)), C["aquahell"], C["aqua"], 0.5)
+    for g in GAERTEN + GEWERBEHOEFE:
+        if g.intersects(k.rahmen):
+            o += geo(k.g(g), C["anthrazit"] if nacht else STUFE["halb"], C["schwarz"], 0.8, dash="4 3")
+    for g in HAUS.values():
+        if g.intersects(k.rahmen):
+            o += geo(k.g(g), STUFE["priv"], C["schwarz"], 0.4)
+    if legende:
+        for j, (kk, t) in enumerate((("oeff", "öffentlich + Wasser"), ("halb", "halböffentlich"), ("priv", "privat"))):
+            o += geo(box(188, 12 + j * 16, 200, 22 + j * 16), STUFE[kk], C["schwarz"], 0.4) + text(205, 21 + j * 16, t, 9, C["schwarz"])
+    return o
+
+
+def schloss(u, v, f=0.7):
+    return geo(box(u - 6 * f, v - 2 * f, u + 6 * f, v + 8 * f), C["weiss"]) + P3.linie(
+        [(u - 4 * f, v - 2 * f), (u - 4 * f, v - 8 * f), (u + 4 * f, v - 8 * f), (u + 4 * f, v - 2 * f)], C["weiss"], 1.6 * f)
+
+
+def o_ganz():
+    k = GANZ; o = zonen(k, legende=True)
+    return o + s(k, -110, -84, "Wasserader öffentlich", 8.5, C["petrol"])
+
+
+def o_tag():
+    k = GANZ; o = zonen(k)
+    return o + kreis(270, 30, 12, "#F6D365", C["ocker"], 1) + text(270, 55, "tags offen", 10, C["anthrazit"], anchor="middle")
+
+
+def o_nacht():
+    k = GANZ; o = zonen(k, nacht=True)
+    for g in GAERTEN + GEWERBEHOEFE:
+        if g.area > 250:
+            u, v = k.p(g.centroid.x, g.centroid.y)
+            o += schloss(u, v, 0.55)
+    return o + geo(Point(270, 30).buffer(12).difference(Point(276, 25).buffer(11)), C["anthrazit"]) + text(270, 55, "nachts zu", 10, C["anthrazit"], anchor="middle")
+
+
+def o_gewerbehof():
+    b = min(BLOECKE, key=lambda b: b["mitte"].distance(Point(-110, 250)))
+    c = b["mitte"]
+    k = Kachel((c.x - 80, c.y - 80, c.x + 80, c.y + 80)); o = zonen(k)
+    o += k.pfeil([(c.x - 85, c.y - 20), (c.x - 10, c.y - 5), (c.x + 20, c.y + 15), (c.x + 85, c.y + 25)], 3.5, C["altrosadunkel"])
+    o += k.pfeil([(c.x + 10, c.y - 85), (c.x, c.y - 10), (c.x - 5, c.y + 85)], 3.5, C["altrosadunkel"])
+    return o + s(k, c.x, c.y + 8, "Gewerbehof", 10.5) + geo(Point(270, 30).buffer(12).difference(Point(276, 25).buffer(11)), C["anthrazit"]) \
+        + text(270, 55, "nachts zu", 10, C["anthrazit"], anchor="middle")
+
+
+def o_stufen():
+    o = geo(box(0, 0, 300, 300), C["weiss"])
+    stufen = [("Ader", "oeff", 0, "Wasser"), ("Platz", "oeff", 1, ""), ("Gewerbe-", "halb", 2, "hof"), ("Garten", "halb", 3, ""), ("Wohnung", "priv", 4, "")]
+    for t, st, j, t2 in stufen:
+        x = 18 + j * 54
+        o += geo(box(x, 200 - j * 22, x + 50, 230), STUFE[st], C["schwarz"], 0.5) + text(x + 25, 246, t, 9.5, C["schwarz"], anchor="middle") \
+            + (text(x + 25, 258, t2, 9.5, C["schwarz"], anchor="middle") if t2 else "")
+    o += P3.linie([(18, 270), (282, 270)], C["anthrazit"], 0.8)
+    return o + text(18, 286, "öffentlich", 10, C["anthrazit"]) + text(282, 286, "privat", 10, C["anthrazit"], anchor="end") \
+        + text(150, 60, "halböffentlich:", 11, C["schwarz"], weight="bold", anchor="middle") + text(150, 78, "tagsüber offen, nachts zu", 11, C["anthrazit"], anchor="middle")
+
+
+# ---------------------------------------------------------------- Axonometrien: Typologien + Nutzung
+def _mix(a, b, t):
+    a, b = [int(a[i:i + 2], 16) for i in (1, 3, 5)], [int(b[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#" + "".join(f"{round(x + (y - x) * t):02X}" for x, y in zip(a, b))
+
+
+def prisma(ax, g, z0, z1, farbe, sw=0.9):
+    """Wie piktos3c.koerper, aber mit Nutzungsfarbe: Westwände hell, Ostwände dunkler, Dach in der Farbe."""
+    out, waende = [], []
+    for p in P3.polys(orient(g, 1)):
+        for r in [p.exterior, *p.interiors]:
+            cs = list(r.coords)
+            for a, b in zip(cs, cs[1:]):
+                xa, ya = ax.rot(*a)
+                xb, yb = ax.rot(*b)
+                if xb - xa <= 1e-6:
+                    continue
+                waende.append(((ya + yb) / 2, [ax.p(*a, z0), ax.p(*b, z0), ax.p(*b, z1), ax.p(*a, z1)], (b[1] - a[1]) < 0))
+    for _, pts, licht in sorted(waende, key=lambda w: -w[0]):
+        out.append(linie(pts, C["schwarz"], sw, close=True, join="round").replace('fill="none"', f'fill="{farbe if licht else _mix(farbe, "#46494B", 0.18)}"'))
+    out.append(ax.flaeche(g, z1, fill=farbe, stroke=C["schwarz"], sw=sw * 1.2, join="round"))
+    return "".join(out)
+
+
+def axo(ids, feld, drehung=-28, sw=0.9, boden=True, rand=16):
+    ax = P3c.Axo(feld.centroid, drehung)
+    ax.einpassen([(x, y, 0) for x, y in feld.exterior.coords] + [(x, y, max(k["z1"] for k in KOERPER[i])) for i in ids for x, y in HAUS[i].exterior.coords], rand)
+    o = [ax.flaeche(feld, fill=C["salbeihell"])]
+    if boden:
+        for g in ADERN.geoms if hasattr(ADERN, "geoms") else [ADERN]:
+            if g.intersects(feld):
+                o.append(ax.flaeche(g.intersection(feld), fill=C["salbei"], op=0.6))
+        for liste, f in ((PLAETZE, GELB), (GAERTEN, C["oliv"]), (WASSER, C["aqua"])):
+            for g in liste:
+                if g.intersects(feld):
+                    o.append(ax.flaeche(g.intersection(feld), fill=f))
+    obj = []
+    for i in ids:
+        eg, og = nutzung(i)
+        teile = sorted(KOERPER[i], key=lambda k: k["z0"])
+        z_eg = 5.0 if eg == "Gewerbe" else 4.2
+        s_ = ""
+        z1 = max(k["z1"] for k in teile)
+        if eg == og:
+            s_ = prisma(ax, HAUS[i], 0, z1, NFARBE[eg], sw)
+        else:
+            s_ = prisma(ax, HAUS[i], 0, z_eg, NFARBE[eg], sw) + prisma(ax, HAUS[i], z_eg, z1, NFARBE[og], sw)
+        c = HAUS[i].centroid
+        obj.append((-ax.tiefe(c.x, c.y), s_))
+    for _, s_ in sorted(obj, key=lambda t: t[0]):
+        o.append(s_)
+    return ax, "".join(o)
+
+
+def typ_axo(ids, titel_zusatz):
+    feld = unary_union([HAUS[i] for i in ids]).convex_hull.buffer(14, join_style=2)
+    ax, o = axo(ids, feld)
+    return o + text(150, 290, titel_zusatz, 9.5, C["anthrazit"], anchor="middle")
+
+
+def _block(nahe):
+    return min(BLOECKE, key=lambda b: b["mitte"].distance(Point(*nahe)))["ids"]
+
+
+def t_klammern():
+    return typ_axo(_block((-12, -157)), "Häuser wie Klammern, offen zum Wasser")
+
+
+def t_gartenhoefe():
+    return typ_axo(sorted(i for i in _block((119, 26)) if i in {17, 19, 20, 22, 25, 27, 28}) or _block((119, 26)), "geschlossene Höfe um den Garten")
+
+
+def t_gewerbehoefe():
+    return typ_axo([i for i in (10, 11, 12, 13, 15) if i in HAUS], "kleine Teile, enge Fugen, Gewerbe unten")
+
+
+def u_nutzung():
+    """Ganzes Quartier als Axo, Häuser nach Nutzung gefärbt, oben beschriftet."""
+    ids = [i for i in HAUS if HAUS[i].centroid.y > -300]
+    feld = QUARTIER.convex_hull.intersection(box(*SITE)).buffer(0)
+    ax, o = axo(ids, feld, sw=0.35, rand=10)
+    ziele = [("Gewerbe + Wohnen", HAUS[min(GEWERBE_IDS, key=lambda i: HAUS[i].centroid.distance(Point(LAB["Gewerbeader"])))], 22),
+             ("Schule", HAUS[29], 16), ("Gemeinschaftsgarten", max(GAERTEN, key=lambda g: g.area), 0),
+             ("Quartiersherz", Point(HERZ).buffer(1), 0), ("Wohnen", HAUS[min(HAUS, key=lambda i: HAUS[i].distance(Point(-120, -120)))], 16),
+             ("Eventhalle", HAUS[HALLE_ID], 14), ("Stadtbad „Niere“", HAUS[min(BAD_IDS, key=lambda i: HAUS[i].distance(Point(NIERE)))] if BAD_IDS else Point(NIERE).buffer(1), 12),
+             ("Activity / Sport", Point(LAB["Aktivity-Kapillar"]).buffer(1), 0)]
+    o += ""
+    versatz, hoch = {"Stadtbad „Niere“": 26}, {"Gemeinschaftsgarten": 42}
+    for f, g, w in BODEN:                                                       # Sport- und Spielflächen am Ostrand
+        if g.distance(Point(LAB["Aktivity-Kapillar"])) < 45 and f not in ((1, 1, 1),) and g.area < 6000:
+            o += ax.flaeche(g, fill="#%02X%02X%02X" % tuple(round(255 * x) for x in f))
+    for name, g, z in ziele:
+        c = g.centroid
+        u, v = ax.p(c.x, c.y, z)
+        ly = v + versatz[name] + 8 if name in versatz else v - hoch.get(name, 22)
+        o += P3.linie([(u, v), (u, ly - 9 if name in versatz else ly + 2)], C["schwarz"], 0.6) + kreis(u, v, 1.3, C["schwarz"])
+        o += text(u, ly - 1, name, 7.5, C["schwarz"], weight="bold", anchor="middle").replace("<text ", '<text paint-order="stroke" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" ')
+    leg = [(C["altrosa"], "Gewerbe im EG"), (C["weiss"], "Wohnen"), ("#F3D9A6", "Schule"), (C["petrol"], "Eventhalle"), (C["aqua"], "Bad / Wasser"),
+           (C["oliv"], "Gemeinschaftsgarten"), (GELB, "Platz")]
+    for j, (f, t) in enumerate(leg):
+        x, y = 8 + (j // 4) * 82, 8 + (j % 4) * 12
+        o += geo(box(x, y, x + 9, y + 8), f, C["schwarz"], 0.4) + text(x + 13, y + 7.5, t, 8, C["schwarz"])
+    return o
+
+
 def main():
     x, y = LAB["Schul"]
-    out = [P4.serie("pikto_K_kreislauf.svg", "Herzkreislauf", "Herz, Aorta, Adern, Kapillaren, Venen und Niere", [
-        ("K1 Herz", "Das Quartiersherz mit Sitzstufen und Dach.", k1()),
+    out = [P4.serie("pikto_K_kreislauf.svg", "Herzkreislauf", "Herz, Aorta, Bewegungsader, Adern, Kapillaren, Venen und Niere", [
+        ("K1 Herz", "Das Herz im Park verbindet zum Kanal und zu den Parks links und rechts.", k1b()),
         ("K2 Aorta", "Die Hauptader fließt von links unten nach rechts oben.", k2()),
-        ("K3 Adern", "Gewerbe-, Wasser- und Gartenader gehen vom Herz aus.", k3()),
-        ("K4 Kapillaren", "Kleine Wege und Becken führen in jeden Hof.", k4()),
-        ("K5 Venen", "Wasserwege laufen von der Niere in die Höfe.", k5()),
-        ("K6 Niere", "Das Stadtbad am Kanal reinigt das Wasser.", k6())], "K"),
-        P4.serie("pikto_V_verkehr.svg", "Erschließung", "Bewegungsader, Gegenverkehr und Einbiegen", [
+        ("K3 Bewegungsader", "Das Rückgrat für Auto, Rad und Fuß von Nord nach Süd.", k_bewegung()),
+        ("K4 Adern", "Gewerbe-, Wasser- und Gartenader gehen vom Herz aus.", k3()),
+        ("K5 Kapillaren", "Kleine Wege und Becken führen in jeden Hof.", k4()),
+        ("K6 Venen", "Wasserwege laufen von der Niere in die Höfe.", k5()),
+        ("K7 Niere", "Das Stadtbad am Kanal reinigt das Wasser.", k6())], "K"),
+        P4.serie("pikto_V_verkehr.svg", "Erschließung", "Bewegungsader, Außenachsen und Einbiegen", [
             ("V1 Bewegungsader", "Links nur nach Süden, rechts nur nach Norden, Rad in der Mitte.", v1()),
-            ("V2 Außenachsen", "Die äußeren Achsen haben Gegenverkehr.", v2()),
-            ("V3 Einbiegen", "Querstraßen führen zur Bewegungsader hin.", v3()),
-            ("V4 Rad", "Der Radweg läuft durch die Achse und den Park.", v4()),
-            ("V5 Fuß", "Fußwege verbinden Höfe, Adern und Plätze.", v5()),
-            ("V6 Eingänge", "Jedes Haus hat seinen Eingang am Weg.", v6())], "V"),
-        P4.serie("pikto_R_regeln.svg", "Regeln für die Häuser", "Bautiefe, Einrückung, Plätze und Höhen", [
-            ("R1 Bautiefe", "An den Achsen 18 m tief, innen 14 m.", r1()),
-            ("R2 Eingang", "Am Eingang rückt das Haus 5 m hinter die Baugrenze.", r2()),
-            ("R3 Platz am Weg", "Wo das Baufeld an den Weg dockt, entsteht ein Platz.", r3()),
-            ("R4 Geschosse", "VI an den Achsen, IV–V innen, III am Wasser.", r4()),
-            ("R5 Gewerbe im EG", "An der Gewerbeader Läden und Werkstätten unten.", r5()),
-            ("R6 Block in 3D", "Ein Block an der Bewegungsader mit seinen Höhen.", r6())], "R"),
+            ("V2 Außenachsen + Einbiegen", "Außen Gegenverkehr, die Querstraßen führen nur zur Bewegungsader.", v_aussen_einbiegen()),
+            ("V3 Rad", "Der Radweg läuft durch die Achse und den Park.", v4()),
+            ("V4 Fuß", "Fußwege verbinden Höfe, Adern und Plätze.", v5()),
+            ("V5 Eingänge", "Jedes Haus hat seinen Eingang am Weg.", v6())], "V"),
+        P4.serie("pikto_R_regeln.svg", "Regeln für die Häuser", "Bautiefe, Eingang, Höhen, öffentliches Erdgeschoss", [
+            ("R1 Bautiefe + Eingang", "An der Achse 18 m tief, innen 14 m. Am Eingang 5 m hinter der Baugrenze.", r_tiefe_eingang()),
+            ("R2 Geschosse", "VI an den Achsen, IV–V innen, III am Wasser.", r4()),
+            ("R3 Öffentliches Erdgeschoss", "Gewerbe oben und vorne, Läden an den Plätzen zur Wasserader.", r_oeffentliche_eg())], "R"),
+        P4.serie("pikto_T_typologien.svg", "Drei Typologien", "Klammern, Gartenhöfe, Gewerbehöfe", [
+            ("T1 Klammern", "Unten am Wasser öffnen sich die Häuser wie Klammern.", t_klammern()),
+            ("T2 Gartenhöfe", "In der Mitte blockige Höfe um den Gemeinschaftsgarten.", t_gartenhoefe()),
+            ("T3 Gewerbehöfe", "Oben kleinteilig und eng, Gewerbe im Erdgeschoss.", t_gewerbehoefe())], "T"),
+        P4.serie("pikto_U_nutzung.svg", "Was wo passiert", "Nutzungen im Quartier", [
+            ("U1 Nutzungen", "Gewerbe oben und vorne, Wohnen, Schule, Gärten, Halle und Bad.", u_nutzung())], "U"),
         P4.serie("pikto_O_oeffentlichkeit.svg", "Öffentlich, halböffentlich, privat", "Wer darf wann wohin", [
-            ("O1 Das ganze Quartier", "Alles ist öffentlich, außer Gärten und Wohnungen.", o1()),
-            ("O2 Gärten am Tag", "Die Gemeinschaftsgärten sind tagsüber offen.", o2()),
-            ("O3 Gärten am Abend", "Abends werden die Gärten abgeschlossen.", o3()),
-            ("O4 Höfe durchwegbar", "Durch die Höfe darf jeder hindurchlaufen.", o4()),
-            ("O5 Plätze am Wasser", "Die Plätze zur Wasservene sind öffentlich.", o5()),
-            ("O6 Von außen nach innen", "Weg, Hof, Platz, Garten, Wohnung.", o6())], "O"),
+            ("O1 Das ganze Quartier", "Adern, Wasser und Plätze sind öffentlich. Gärten und Gewerbehöfe halböffentlich.", o_ganz()),
+            ("O2 Tagsüber", "Gärten und Gewerbehöfe sind tagsüber offen.", o_tag()),
+            ("O3 Nachts", "Nachts werden Gärten und Gewerbehöfe abgeschlossen.", o_nacht()),
+            ("O4 Gewerbehof", "Tagsüber durchwegbar, nachts zu.", o_gewerbehof()),
+            ("O5 Von außen nach innen", "Ader, Platz, Gewerbehof, Garten, Wohnung.", o_stufen())], "O"),
         P4.serie("pikto_W_wasser.svg", "Wasser", "Becken, Wasserwege, Starkregen", [
             ("W1 Becken im Hof", "Jeder Hof hat ein Retentionsbecken.", w1()),
             ("W2 Wasserwege", "Die Becken sind über Wasserwege verbunden.", w2()),

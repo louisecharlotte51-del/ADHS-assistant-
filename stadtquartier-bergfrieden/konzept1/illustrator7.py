@@ -1,12 +1,12 @@
 """
-Stand 7 – alle SVGs (Schnitte, Pikto-Reihen, Einzelkacheln, Gesamtblatt) als Illustrator-taugliche Kopie nach out7/illustrator/ + ZIP.
+Stand 7 – alle SVGs (Schnitte, Einzelpiktos, Reihen als Vorschau) als Illustrator-taugliche Kopie nach out7/illustrator/ + ZIP.
 Was Illustrator anders liest als der Browser und hier umgebaut wird:
   - Maße in pt statt mm (Illustrator rechnet intern in pt; so stimmt der Maßstab 1:500 sicher), Skalierung je oberster Gruppe,
     damit die obersten Gruppen in Illustrator eigene Ebenen bleiben
   - weiße Schrift-Freistellung (paint-order) → zwei Textobjekte: weiße Kontur darunter, Schrift darüber
   - letter-spacing in em → absoluter Wert
   - verschachtelte <svg> (Gesamtblatt) → Gruppen mit translate/scale
-Aufruf: python3 illustrator7.py   (nach schnitte7.py, piktos7.py, blatt_piktos7.py)
+Aufruf: python3 illustrator7.py   (nach schnitte7.py, piktos7.py)
 """
 import glob, os, re, shutil, xml.etree.ElementTree as ET
 
@@ -16,8 +16,8 @@ ZIEL = os.path.join(O7, "illustrator")
 NS = "http://www.w3.org/2000/svg"
 ET.register_namespace("", NS)
 PT_JE_MM = 72 / 25.4
-QUELLEN = [("Schnitte", "schnitt_*_500.svg"), ("Piktos_Reihen", "pikto/pikto_*.svg"), ("Blatt", "blatt_piktos_130x90.svg"),
-           *[(f"Piktos_einzeln/{s}", f"pikto_ai/{s}/*.svg") for s in "KVROWN"]]
+QUELLEN = [("Schnitte", "schnitt_*_500.svg"), ("Piktos_Reihen_Vorschau", "pikto/pikto_*.svg"),
+           *[(f"Piktos_einzeln/{s}", f"pikto_ai/{s}/*.svg") for s in "KVRTUOWN"]]
 
 
 def tag(e):
