@@ -15,6 +15,7 @@ REIHEN = [("K", "Herzkreislauf", "Das Quartier funktioniert wie ein Körper"),
           ("W", "Wasser", "Trocken und nach Starkregen"),
           ("S", "Besondere Orte", "Wo das Quartier sich trifft"),
           ("M", "Vom Gewerbe zum Wald", "Die Körnung wird nach Süden feiner")]
+UNTER = "Stand 6 · auf dem überarbeiteten Plan · Herzkreislauf, Wasser, Besondere Orte, Vom Gewerbe zum Wald"
 
 
 def kachel(serie, datei, x, y):
@@ -32,7 +33,7 @@ def main():
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}mm" height="{H}mm" viewBox="0 0 {W} {H}" font-family=\'{FONT}\'>',
          f'<rect width="{W}" height="{H}" fill="{C["papier"]}"/>',
          text(RAND, RAND + 22, "Piktogramme Konzept I „Grüne Adern“", 26, weight="500"),
-         text(RAND, RAND + 40, "Stand 6 · auf dem überarbeiteten Plan · Herzkreislauf, Wasser, Besondere Orte, Vom Gewerbe zum Wald", 11)]
+         text(RAND, RAND + 40, UNTER, 11)]
     y0 = RAND + 58
     hoehe = (H - y0 - RAND) / len(REIHEN)
     assert KH <= hoehe, "Kacheln passen nicht in die Blatthöhe"

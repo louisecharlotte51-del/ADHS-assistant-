@@ -100,7 +100,16 @@ kleinere Retentionsbecken?, Piktos dazu.
   Blätter `out5/vorschlag_bahnhof.png`, `out5/vorschlag_51.png`. (Die Blätter in `konzept2/` zu Bahnhof/Uferpark waren ein Missverständnis.)
 - Python im Container: `pip install shapely ezdxf opencv-python-headless pypdf rhino3dm bpy`.
 
-## Konzept I, Stand 6 (01.12.) – überarbeiteter Plan „Grüne Adern CAD“ – HIER WEITERMACHEN
+## Konzept I, Stand 7 (03.12.) – Plan „Grüne Adern“ 1:1000 mit römischen Geschossen – HIER WEITERMACHEN
+PDFs der Nutzerin in `konzept1/stand7/pdf/` (plan_1000_lang = Hauptquelle, Layoutvorlage 90×130 + 70×130) + Verkehrsskizze `stand7/verkehr_skizze.webp`.
+Kette: `stand7_einlesen.py` (59 Häuser, Geschosse III–VI aus den Ziffern, Mehrfach-Ziffern per Voronoi) → `stand7_modell.py` (Zonen, Gewerbe-EG
+an der Gewerbeader y > 84) → `../konzept2/blender_hoefe.py --szene out7/szene7.json --ziel out7/konzept1_stand7 --mitte 50,20 --breite 700 --render`
+→ `schnitte7.py` (A–A' 274 mm / B–B' 423 mm, genau die Rahmen der Vorlage, M 1:500) → `piktos7.py` (36 Piktos K/V/R/O/W/N, Einzeln in
+`out7/pikto_ai/`) → `blatt_piktos7.py` (Gesamtblatt 130×90 + A3). BGF ca. 277.700 m², davon Gewerbe-EG 17.500 m².
+Annahmen: Höfe öffentlich durchwegbar, nur Gemeinschaftsgärten halböffentlich (abends zu); 2 Häuser ohne Ziffer → nächste Ziffer;
+Herz-Dach schematisch (im PDF Bild); Querstraßen-Lage genähert; Bewegungsader-Spuren im Pikto V1 überzeichnet.
+
+## Konzept I, Stand 6 (01.12.) – überarbeiteter Plan „Grüne Adern CAD“
 Neuer Vectorworks-Plan der Nutzerin (PDF, Vektor 1:2000) in `konzept1/stand6/pdf/`: Kreisel-Bahnhof über den Gleisen, Q1 = vier Höfe mit
 Gartenteichen, Wasserkette, Q2 Park mit Spielplatz-Mitte, Q3 Waldhäuser + Stadtwald mit Lichtungen, Q4 Gartenstadt mit Gemeinschaftsgärten,
 Sportpark Ost, 5.1 Wassergarten, Fingerbecken. Auftrag: Konzept-Piktos + Text, Prüfung + Kennwerte, 3D (Blender + 3DM).
