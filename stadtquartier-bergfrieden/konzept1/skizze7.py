@@ -74,6 +74,31 @@ def feder(tinte):
     return blatt.astype(np.float32) / 255
 
 
+def konturen(src, ruhig):
+    """Durchgehende Konturen (Canny auf geglättetem Bild) als Fineliner: kurze Krümel weg, in der Wiese nur lange Linien,
+    leicht verzittert und ein zweiter, versetzter Strich wie bei einer schnellen Handskizze."""
+    h, w = src.shape[:2]
+    g = src
+    for _ in range(2):
+        g = cv2.bilateralFilter(g, 9, 60, 9)
+    e = cv2.Canny(cv2.cvtColor(g, cv2.COLOR_BGR2GRAY), 40, 120)
+    n, lab, st, _ = cv2.connectedComponentsWithStats((e > 0).astype(np.uint8), 8)
+    flaeche = st[:, cv2.CC_STAT_AREA]
+    in_wiese = np.zeros(n, bool)
+    np.logical_or.at(in_wiese, lab[ruhig], True)
+    keep = (flaeche >= 30) & (~in_wiese | (flaeche >= 90))
+    keep[0] = False
+    e = keep[lab].astype(np.float32)
+    xs, ys = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32))
+    striche = []
+    for seed, staerke, versatz in ((1, 1.0, 0.0), (2, 0.45, 1.3)):
+        dx, dy = (rauschen(h, w, 45, seed) - 0.5) * 2.6 + versatz, (rauschen(h, w, 45, seed + 10) - 0.5) * 2.6 - versatz * 0.6
+        s_ = cv2.remap(e, xs + dx, ys + dy, cv2.INTER_LINEAR)
+        s_ = cv2.dilate(s_, np.ones((2, 2), np.uint8))                     # Fineliner 0,3 statt Haarlinie
+        striche.append(np.clip(cv2.GaussianBlur(s_, (0, 0), 0.7) * 2.5, 0, 1) * staerke)
+    return np.maximum(*striche)
+
+
 def schraffur(wiese, val, h, w):
     """Lockere Grasbüschel: je 3–5 gefächerte Striche von einem Fußpunkt, vorne größer und häufiger."""
     blatt = np.zeros((h, w), np.uint8)
@@ -117,7 +142,7 @@ def main(ein, aus):
     hsv = cv2.cvtColor(src, cv2.COLOR_BGR2HSV).astype(np.float32)
     sat, val = hsv[..., 1] / 255, cv2.GaussianBlur(hsv[..., 2] / 255, (0, 0), 4)
     yy = np.linspace(0, 1, h, dtype=np.float32)[:, None] * np.ones((1, w), np.float32)
-    wasser = maske(h, w, WASSER, BECKEN)
+    wasser = np.maximum(maske(h, w, WASSER, blur=14), maske(h, w, ellipsen=BECKEN))   # Bach weich, Becken scharf
     sand = np.clip(maske(h, w, SAND, wege=WEGE, blur=7) - wasser, 0, 1)
     rad = (yy * h > RADWEG_Y).astype(np.float32)
     gebaeude = maske(h, w, HAEUSER, blur=3)                                  # Häuser bleiben weiß
@@ -143,23 +168,14 @@ def main(ein, aus):
     rand_farbe, rand_linie = glatt(u + zitter, 0.04, 0.13), glatt(u + zitter, 0.012, 0.05)
     bild = papier * (1 - rand_farbe[..., None]) + bild * rand_farbe[..., None]
 
-    tinte, _ = linien(src, wiese)
-    kronen_rand = cv2.Canny((cv2.GaussianBlur(krone, (0, 0), 4) > 0.5).astype(np.uint8) * 255, 50, 150).astype(np.float32) / 255
-    g = cv2.cvtColor(cv2.bilateralFilter(src, 11, 50, 11), cv2.COLOR_BGR2GRAY).astype(np.float32) / 255     # grobe Striche: Figuren, Stämme, Räder
-    d = cv2.GaussianBlur(g, (0, 0), 2.0) - 0.98 * cv2.GaussianBlur(g, (0, 0), 3.2)
-    grob = 1 - np.clip(np.where(d >= -0.012, 1.0, 1 + np.tanh(45 * (d + 0.012))), 0, 1)
     frei = maske(h, w, FIGUREN, blur=6)                                     # Radfahrer: volle Linien, keine Lasur
-    ruhig = wiese * (1 - frei)                                               # in der Wiese fast keine Striche (sonst Pickel)
-    tinte = np.maximum(tinte * (1 - 0.6 * ruhig), grob * 0.95 * (1 - 0.35 * ruhig))   # mehr Striche, auch in der Wiese
-    tinte = np.clip(tinte * 1.1, 0, 1)
-    n, lab, st, _ = cv2.connectedComponentsWithStats((tinte > 0.3).astype(np.uint8), 8)         # Krümel entfernen: nur zusammenhängende Striche
-    klein = (st[:, cv2.CC_STAT_AREA] < 45) | (np.maximum(st[:, cv2.CC_STAT_WIDTH], st[:, cv2.CC_STAT_HEIGHT]) < 10)   # Punkte und Krümel weg
-    klein[0] = False
-    behalten = ((lab > 0) & ~klein[lab]).astype(np.uint8)
-    tinte *= cv2.dilate(behalten, np.ones((3, 3), np.uint8)).astype(np.float32)   # auch blasse Reste außerhalb der Striche weg
-    tinte = np.maximum(cv2.GaussianBlur(tinte, (0, 0), 0.5), schraffur(wiese, val, h, w)) * rand_linie   # feder() getestet: wurmig, aus
+    ruhig = (wiese * (1 - frei) > 0.5)
+    tinte = konturen(src, ruhig)
+    ufer = cv2.Canny((maske(h, w, ellipsen=BECKEN, blur=1) > 0.5).astype(np.uint8) * 255, 50, 150).astype(np.float32) / 255   # nur Beckenränder (Bachmaske ist grob)
+    tinte = np.maximum(tinte, np.clip(cv2.GaussianBlur(cv2.dilate(ufer, np.ones((2, 2), np.uint8)), (0, 0), 0.8) * 2, 0, 1))
+    tinte = np.maximum(tinte, schraffur(wiese, val, h, w) * 0.8) * rand_linie
     stift = np.array([0.20, 0.21, 0.22], np.float32)
-    bild = bild * (1 - tinte[..., None] * 0.88) + stift * (tinte[..., None] * 0.88)
+    bild = bild * (1 - tinte[..., None] * 0.95) + stift * (tinte[..., None] * 0.95)
     bild *= (1 - 0.025 * (rauschen(h, w, 6, 11) - 0.5))[..., None]          # ganz leise Papierstruktur, kein Korn
     out = (np.clip(bild, 0, 1) * 255).astype(np.uint8)
     cv2.imwrite(aus, out)
