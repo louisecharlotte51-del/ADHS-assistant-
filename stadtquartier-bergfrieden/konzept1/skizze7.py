@@ -106,17 +106,16 @@ def main(ein, aus):
     wiese = np.clip(gruen - krone, 0, 1)
 
     papier = np.ones((h, w, 3), np.float32) * np.array([0.985, 0.99, 0.995], np.float32)
-    himmel = (1 - glatt(sat, 0.05, 0.1)) * glatt(val, 0.7, 0.8) * (1 - glatt(yy, 0.17, 0.21))
+    himmel = cv2.GaussianBlur((1 - glatt(sat, 0.05, 0.1)) * glatt(val, 0.7, 0.8), (0, 0), 25) * (1 - glatt(yy, 0.17, 0.21))   # weich, keine Streifen
     glow = np.exp(-((yy - 0.2) / 0.1) ** 2) * himmel * (0.5 + 0.5 * rauschen(h, w, 120, 6))
     bild = papier * (1 - glow[..., None] * 0.85) + bgr("gelb") * (glow[..., None] * 0.85)
 
-    flecken = glatt(rauschen(h, w, 80, 3) * 0.7 + rauschen(h, w, 22, 4) * 0.3, 0.28, 0.6)    # lockere Lasur, viel Weiß
+    flecken = glatt(rauschen(h, w, 110, 3), 0.3, 0.62)                    # lockere Lasur, viel Weiß (nur große Flecken)
     frei_lasur = 1 - 0.7 * maske(h, w, FIGUREN, blur=12)
     wiese, krone = wiese * frei_lasur, krone * frei_lasur
     for m, name, a in ((wiese, "wiese", 0.55), (krone, "krone", 0.6), (sand, "sand", 0.6), (wasser, "wasser", 0.75), (rad, "rad", 0.55)):
         al = m * a * (0.4 + 0.6 * flecken)
         al = np.clip(al + np.clip(cv2.GaussianBlur(al, (0, 0), 3) - cv2.GaussianBlur(al, (0, 0), 11), 0, 1) * 0.8, 0, 0.85)  # Pigmentrand
-        al *= 0.85 + 0.3 * (rauschen(h, w, 3, 5) - 0.5)                                    # Granulation
         bild = bild * (1 - al[..., None]) + bgr(name) * al[..., None]
 
     u = np.minimum(np.minimum(np.arange(w)[None, :], w - 1 - np.arange(w)[None, :]) / w, np.minimum(yy, (1 - yy) * 2.2) * h / w)
@@ -130,16 +129,18 @@ def main(ein, aus):
     d = cv2.GaussianBlur(g, (0, 0), 2.0) - 0.98 * cv2.GaussianBlur(g, (0, 0), 3.2)
     grob = 1 - np.clip(np.where(d >= -0.012, 1.0, 1 + np.tanh(45 * (d + 0.012))), 0, 1)
     frei = maske(h, w, FIGUREN, blur=6)                                     # Radfahrer: volle Linien, keine Lasur
-    tinte = np.maximum(tinte * (1 - 0.6 * wiese * (1 - frei)), grob * 0.85)
+    ruhig = wiese * (1 - frei)                                               # in der Wiese fast keine Striche (sonst Pickel)
+    tinte = np.maximum(tinte * (1 - 0.95 * ruhig), grob * 0.85 * (1 - 0.7 * ruhig))
     tinte = np.clip(tinte * 1.1, 0, 1)
     n, lab, st, _ = cv2.connectedComponentsWithStats((tinte > 0.3).astype(np.uint8), 8)         # Krümel entfernen: nur zusammenhängende Striche
-    klein = st[:, cv2.CC_STAT_AREA] < 30
+    klein = (st[:, cv2.CC_STAT_AREA] < 90) | (np.maximum(st[:, cv2.CC_STAT_WIDTH], st[:, cv2.CC_STAT_HEIGHT]) < 14)   # Punkte und Krümel weg
     klein[0] = False
-    tinte[klein[lab]] = 0
+    behalten = ((lab > 0) & ~klein[lab]).astype(np.uint8)
+    tinte *= cv2.dilate(behalten, np.ones((3, 3), np.uint8)).astype(np.float32)   # auch blasse Reste außerhalb der Striche weg
     tinte = cv2.GaussianBlur(tinte, (0, 0), 0.5) * rand_linie   # feder() getestet: wirkt wurmig, daher aus
     stift = np.array([0.20, 0.21, 0.22], np.float32)
     bild = bild * (1 - tinte[..., None] * 0.88) + stift * (tinte[..., None] * 0.88)
-    bild += (RND.normal(0, 1, (h, w))[..., None] * 0.012).astype(np.float32)
+    bild *= (1 - 0.025 * (rauschen(h, w, 6, 11) - 0.5))[..., None]          # ganz leise Papierstruktur, kein Korn
     out = (np.clip(bild, 0, 1) * 255).astype(np.uint8)
     cv2.imwrite(aus, out)
     print(aus, out.shape)
