@@ -119,6 +119,116 @@ def schraffur(wiese, val, h, w):
     return blatt.astype(np.float32) / 255
 
 
+RAEDER = [(120, 1600, 460, 1945), (1140, 1600, 1470, 1945)]          # Rechtecke um die Radfahrer (Vorlage 1500 × 2000)
+
+
+def radfahrer(src):
+    """Fahrer als gefüllte Silhouette (GrabCut, ohne Gras und Straße), Fahrrad als dunkle Linien."""
+    h, w = src.shape[:2]
+    hsv = cv2.cvtColor(src, cv2.COLOR_BGR2HSV).astype(np.float32)
+    hue, sat, val = hsv[..., 0] * 2, hsv[..., 1] / 255, hsv[..., 2] / 255
+    ys = np.arange(h)[:, None] * np.ones((1, w))
+    koerper, rad = np.zeros((h, w), np.uint8), np.zeros((h, w), np.uint8)
+    for x0, y0, x1, y1 in RAEDER:
+        m = np.zeros((h, w), np.uint8)
+        cv2.grabCut(src, m, (x0, y0, x1 - x0, y1 - y0), np.zeros((1, 65)), np.zeros((1, 65)), 6, cv2.GC_INIT_WITH_RECT)
+        k = (m == 1) | (m == 3)
+        gras = (hue > 45) & (hue < 110) & (sat > 0.2)
+        dunkel_hell = (val < 0.35) | ((sat < 0.12) & (val > 0.72))
+        k &= ~gras & ~((ys > RADWEG_Y - 20) & ~dunkel_hell)
+        k = cv2.morphologyEx(k.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
+        k = cv2.morphologyEx(k, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+        n, lab, st, _ = cv2.connectedComponentsWithStats(k, 8)
+        if n > 1:
+            gross = 1 + np.argmax(st[1:, cv2.CC_STAT_AREA])
+            k = (lab == gross).astype(np.uint8)
+            kont, _ = cv2.findContours(k, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+            cv2.drawContours(koerper, kont, -1, 1, -1)                    # Löcher füllen
+        box = np.zeros((h, w), bool)
+        box[y0:y1, x0:x1] = True
+        d = box & (val < 0.3) & (cv2.erode(koerper, np.ones((9, 9), np.uint8)) == 0)
+        n, lab, st, _ = cv2.connectedComponentsWithStats(d.astype(np.uint8), 8)
+        ok = st[:, cv2.CC_STAT_AREA] >= 25
+        ok[0] = False
+        rad |= ok[lab].astype(np.uint8)
+    return koerper, rad
+
+
+def umriss(bild, m, dicke=2, seed=0):
+    """Weiß füllen und den Rand als klare, leicht verzitterte Federlinie zeichnen."""
+    r = np.random.default_rng(seed)
+    bild[m > 0] = np.array([0.985, 0.99, 0.995], np.float32)
+    kont, _ = cv2.findContours((m > 0).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    blatt = np.zeros(m.shape, np.uint8)
+    for c in kont:
+        if len(c) < 8:
+            continue
+        q = c[:, 0, :].astype(np.float32)
+        k = 2
+        q = np.stack([np.convolve(np.r_[q[-k:, i], q[:, i], q[:k, i]], np.ones(2 * k + 1) / (2 * k + 1), "valid") for i in (0, 1)], 1)
+        q += r.normal(0, 0.25, q.shape)
+        cv2.polylines(blatt, [(q * 16).astype(np.int32)], True, 255, dicke, cv2.LINE_AA, 4)
+    return blatt.astype(np.float32) / 255
+
+
+def figur(m, typ, x, y, hp):
+    """Silhouette in die Maske m zeichnen: Fußpunkt (x, y), Höhe hp in Pixeln."""
+    P = lambda pts: [(int((x + a * hp) * 16), int((y + b * hp) * 16)) for a, b in pts]
+    poly = lambda pts: cv2.fillPoly(m, [np.array(P(pts), np.int32)], 255, cv2.LINE_AA, 4)
+    strich = lambda a, b, d: cv2.line(m, P([a])[0], P([b])[0], 255, max(1, int(d * hp)), cv2.LINE_AA, 4)
+    kopf = lambda cx, cy, r: cv2.ellipse(m, P([(cx, cy)])[0], (int(r * hp * 16), int(r * 1.15 * hp * 16)), 0, 0, 360, 255, -1, cv2.LINE_AA, 4)
+    if typ == "sitzen":
+        kopf(-0.02, -0.66, 0.07)
+        poly([(-0.12, -0.57), (0.08, -0.57), (0.07, -0.26), (-0.11, -0.26)])
+        strich((-0.04, -0.3), (0.22, -0.3), 0.09)
+        strich((0.22, -0.3), (0.24, 0.0), 0.08)
+        strich((0.06, -0.52), (0.16, -0.34), 0.05)
+        return
+    if typ == "kind":
+        hp *= 0.62
+    kopf(0, -0.91, 0.07)
+    poly([(-0.12, -0.83), (0.12, -0.83), (0.1, -0.45), (-0.1, -0.45)])
+    if typ == "gehen":
+        strich((-0.04, -0.48), (-0.15, 0.0), 0.075)
+        strich((0.04, -0.48), (0.13, 0.0), 0.075)
+        strich((-0.1, -0.79), (-0.19, -0.55), 0.05)
+        strich((0.1, -0.79), (0.17, -0.56), 0.05)
+    else:
+        strich((-0.05, -0.48), (-0.06, 0.0), 0.08)
+        strich((0.05, -0.48), (0.06, 0.0), 0.08)
+        strich((-0.11, -0.8), (-0.14, -0.5), 0.05)
+        strich((0.11, -0.8), (0.14, -0.5), 0.05)
+
+
+def moebel(m, typ, x, y, hp):
+    P = lambda pts: [(int((x + a * hp) * 16), int((y + b * hp) * 16)) for a, b in pts]
+    poly = lambda pts: cv2.fillPoly(m, [np.array(P(pts), np.int32)], 255, cv2.LINE_AA, 4)
+    strich = lambda a, b, d: cv2.line(m, P([a])[0], P([b])[0], 255, max(1, int(d * hp)), cv2.LINE_AA, 4)
+    if typ == "bank":                                                       # Holzblock wie im Rendering
+        poly([(-0.75, -0.26), (0.75, -0.26), (0.8, -0.2), (0.8, 0.0), (-0.7, 0.0), (-0.75, -0.06)])
+    elif typ == "tisch":
+        strich((-0.24, -0.42), (0.24, -0.42), 0.04)
+        strich((0, -0.42), (0, 0), 0.035)
+        for sg in (-1, 1):                                                  # zwei Stühle
+            strich((sg * 0.34, -0.25), (sg * 0.52, -0.25), 0.035)
+            strich((sg * 0.52, -0.25), (sg * 0.52, -0.55), 0.03)
+            strich((sg * 0.36, -0.25), (sg * 0.36, 0), 0.03)
+            strich((sg * 0.5, -0.25), (sg * 0.5, 0), 0.03)
+    elif typ == "schirm":
+        strich((0, 0), (0, -1.25), 0.03)
+        poly([(-0.6, -1.15), (0.6, -1.15), (0, -1.42)])
+
+
+def hoehe(y):
+    return 28 + (y - 600) * 0.09                                            # Figurenhöhe in px nach Tiefe (geeicht an Kindern am Becken)
+
+
+SZENE = [("schirm", 880, 612), ("tisch", 880, 612), ("sitzen", 860, 612), ("schirm", 990, 618), ("tisch", 990, 618), ("sitzen", 1012, 618),
+         ("gehen", 1180, 765), ("kind", 1212, 772), ("gehen", 1335, 805), ("stehen", 1270, 790),
+         ("bank", 1010, 885), ("sitzen", 990, 885), ("sitzen", 1035, 885), ("stehen", 860, 862), ("gehen", 905, 872),
+         ("gehen", 385, 772), ("gehen", 680, 1172), ("stehen", 1180, 1190), ("kind", 1214, 1196), ("gehen", 760, 1205)]
+
+
 def maske(h, w, polys=(), ellipsen=(), wege=(), blur=5):
     m = np.zeros((h, w), np.uint8)
     for p in polys:
@@ -171,11 +281,29 @@ def main(ein, aus):
     frei = maske(h, w, FIGUREN, blur=6)                                     # Radfahrer: volle Linien, keine Lasur
     ruhig = (wiese * (1 - frei) > 0.5)
     tinte = konturen(src, ruhig)
+    koerper, rad = radfahrer(src)
+    frei_rad = cv2.GaussianBlur(cv2.dilate(np.maximum(koerper, rad), np.ones((11, 11), np.uint8)).astype(np.float32), (0, 0), 2)
     ufer = cv2.Canny((maske(h, w, ellipsen=BECKEN, blur=1) > 0.5).astype(np.uint8) * 255, 50, 150).astype(np.float32) / 255   # nur Beckenränder (Bachmaske ist grob)
     tinte = np.maximum(tinte, np.clip(cv2.GaussianBlur(cv2.dilate(ufer, np.ones((2, 2), np.uint8)), (0, 0), 0.8) * 2, 0, 1))
     tinte = np.maximum(tinte, schraffur(wiese, val, h, w) * 0.8) * rand_linie
     stift = np.array([0.20, 0.21, 0.22], np.float32)
+    tinte *= 1 - frei_rad
     bild = bild * (1 - tinte[..., None] * 0.95) + stift * (tinte[..., None] * 0.95)
+    # Radfahrer: weiß mit klarem Umriss, Innenlinien aus dem Rendering, Rad als schwarze Linien
+    linie = umriss(bild, koerper, 2, 1)
+    innen = cv2.Canny(cv2.cvtColor(cv2.bilateralFilter(src, 9, 60, 9), cv2.COLOR_BGR2GRAY), 90, 200)
+    n_, lab_, st_, _ = cv2.connectedComponentsWithStats((innen > 0).astype(np.uint8), 8)
+    lang = st_[:, cv2.CC_STAT_AREA] >= 22
+    lang[0] = False
+    innen = lang[lab_].astype(np.float32)                                  # nur lange Innenlinien (Arm, Hose, Gesicht)
+    innen *= cv2.erode(koerper, np.ones((5, 5), np.uint8)).astype(np.float32)
+    linie = np.maximum.reduce([linie, innen * 0.8, cv2.GaussianBlur(rad.astype(np.float32), (0, 0), 0.6)])
+    # hinten: weiße Figuren und Mobiliar mit klarem Umriss
+    for typ, x, y in SZENE:
+        m = np.zeros((h, w), np.uint8)
+        (moebel if typ in ('bank', 'tisch', 'schirm') else figur)(m, typ, x, y, hoehe(y))
+        linie = np.maximum(linie, umriss(bild, m, 2 if hoehe(y) > 32 else 1, x))
+    bild = bild * (1 - linie[..., None] * 0.95) + stift * (linie[..., None] * 0.95)
     bild *= (1 - 0.025 * (rauschen(h, w, 6, 11) - 0.5))[..., None]          # ganz leise Papierstruktur, kein Korn
     out = (np.clip(bild, 0, 1) * 255).astype(np.uint8)
     cv2.imwrite(aus, out)
