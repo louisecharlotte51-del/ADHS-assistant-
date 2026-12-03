@@ -107,11 +107,21 @@ class Schnitt7(S6.Schnitt):
         rad = lambda x: f'<circle cx="{self.X(s_ + m * x):.2f}" cy="{self.Y(0.33):.2f}" r="{0.33 * K:.2f}" fill="{farbe}"/>'
         return P([(-2.1, 0.3), (2.1, 0.3), (2.15, 0.85), (1.2, 0.95), (0.6, 1.45), (-1.2, 1.45), (-1.7, 0.95), (-2.15, 0.85)]) + rad(-1.35) + rad(1.35)
 
+    def ebene(self, name, clip=True):
+        """Oberste Gruppe je Thema = eigene Ebene in Illustrator; schließt die vorige."""
+        if getattr(self, "_offen", False):
+            self.o.append("</g>")
+        self._offen = bool(name)
+        if name:
+            self.o.append(f'<g id="{name}"' + (f' clip-path="url(#blatt{self.key})"' if clip else "") + ">")
+
     def zeichnen(self):
         o, c = self.o, self.c
         o.append(f'<defs><linearGradient id="himmel{self.key}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{HIMMEL}"/>'
                  f'<stop offset="1" stop-color="#E4F8FF"/></linearGradient><clipPath id="blatt{self.key}"><rect width="{self.W}" height="{self.H}"/></clipPath></defs>'
-                 f'<g clip-path="url(#blatt{self.key})"><rect width="{self.W}" height="{self.Y0:.2f}" fill="url(#himmel{self.key})"/>')
+                 "")
+        self.ebene("Himmel")
+        o.append(f'<rect width="{self.W}" height="{self.Y0:.2f}" fill="url(#himmel{self.key})"/>')
         # --- Hintergrund nach Tiefe
         bg = []
         for k in S["koerper"]:
@@ -130,6 +140,7 @@ class Schnitt7(S6.Schnitt):
             d, s_ = self.d(x, y), self.s(x, y)
             if r + 6 < d < S6.TIEFE * 0.8 and -5 < s_ < self.L + 5:
                 bg.append((d, "baum", (s_, r, i)))
+        self.ebene("Hintergrund")
         for d, art, a in sorted(bg, key=lambda t: -t[0]):
             if art == "baum":
                 o.append(self.baum(a[0], min(7.0, max(4.0, a[1] * 2.0)), d, a[2], nah=d < 25))
@@ -153,6 +164,7 @@ class Schnitt7(S6.Schnitt):
             br = min(2.0, (s1 - s0) / 3)
             prof += [(s0, 0.0), (s0 + br, sohle), (s1 - br, sohle), (s1, 0.0)]
         prof.append((self.L + 10, 0.0))
+        self.ebene("Gelaende_Belag_Wasser")
         o.append(self.poly(prof + [(self.L + 10, -20.0), (-10, -20.0)], fill=ERDE))
         self.runs = self.belag()
         for s0, s1, k in self.runs:
@@ -166,6 +178,7 @@ class Schnitt7(S6.Schnitt):
         o.append(f'<path d="M{" L".join(f"{self.X(s_):.2f},{self.Y(z):.2f}" for s_, z in prof)}" fill="none" stroke="{C["schwarz"]}" stroke-width="0.5" stroke-linejoin="round"/>')
         # --- Quartiersherz: Sitzstufen + Membrandach (schematisch, im Plan als Bild)
         if self.key == "BB":
+            self.ebene("Herz_Sitzstufen_Dach")
             sm = self.s(*HERZ)
             for i, r in enumerate((13.0, 10.5, 8.0)):
                 for sg in (-1, 1):
@@ -177,6 +190,7 @@ class Schnitt7(S6.Schnitt):
                      f'fill="none" stroke="{C["schwarz"]}" stroke-width="0.55"/>')
             self.dach = (sm, 8.3)
         # --- geschnittene Häuser
+        self.ebene("Gebaeude_geschnitten")
         oben = {}
         for k in S["koerper"] + [dict(k, z0=0, z1=k["h"], ebene="Bestand") for k in S["kontext"]]:
             g = Polygon(k["ring"]).buffer(0)
@@ -197,6 +211,7 @@ class Schnitt7(S6.Schnitt):
                     oben[(round(s0, 1), round(s1, 1))] = (z1, k.get("G"))
         self.oben = oben
         # --- Bäume in der Schnittzone
+        self.ebene("Baeume")
         for i, (x, y, r) in enumerate(D["baeume"]):
             d, s_ = self.d(x, y), self.s(x, y)
             if -r - 6 <= d <= r + 6 and 0 < s_ < self.L and not any(a - 1 < s_ < b + 1 for a, b in oben):
@@ -213,6 +228,7 @@ class Schnitt7(S6.Schnitt):
                         baum_s.append(s_)
                     s_ += rb.uniform(9, 14)
         # --- Menschen, Räder, Autos nach Belag
+        self.ebene("Menschen_Raeder_Autos")
         rnd = random.Random(len(self.key) + 7)
         for s0, s1, k in self.runs:
             b = s1 - s0
@@ -233,15 +249,15 @@ class Schnitt7(S6.Schnitt):
             sm = self.s(*HERZ)
             for sg, r, z in ((-1, 9.5, 0.9), (1, 12, 0.45), (1, 9.3, 0.9)):
                 o.append(f'<g transform="translate(0,{-z * K:.2f})">' + self.mensch(sm + sg * r, "stehen", C["anthrazit"], sg > 0, 0.72) + "</g>")
-        o.append("</g>")
         self.beschriften(W)
+        self.ebene(None)
         return self
 
     def beschriften(self, W):
         o, c = self.o, self.c
         t = lambda x, y, s_, size=2.2, farbe=C["anthrazit"], weight=None, anchor=None: self.text(x, y, s_, size, farbe, weight, anchor)
         th = lambda *a, **k: t(*a, **k).replace("<text ", '<text paint-order="stroke" stroke="#FFFFFF" stroke-width="0.55" stroke-linejoin="round" ')
-        # Zonen oben
+        self.ebene("Zonen", clip=False)
         for a, b, name in c["zonen"]:
             s0, s1 = max(0, a - (c["p0"][0] if c["u"][0] else c["p0"][1])), min(self.L, b - (c["p0"][0] if c["u"][0] else c["p0"][1]))
             if s1 - s0 < 5:
@@ -251,13 +267,14 @@ class Schnitt7(S6.Schnitt):
                      + f'<line x1="{x0:.2f}" y1="{y + 0.6:.2f}" x2="{x0:.2f}" y2="{y + 2.2:.2f}" stroke="{C["altrosadunkel"]}" stroke-width="0.25"/>'
                      + f'<line x1="{x1:.2f}" y1="{y + 0.6:.2f}" x2="{x1:.2f}" y2="{y + 2.2:.2f}" stroke="{C["altrosadunkel"]}" stroke-width="0.25"/>'
                      + t((x0 + x1) / 2, y, name.upper(), 2.3, C["altrosadunkel"], "bold", "middle"))
-        # Geschosse + Koten über den Häusern
+        self.ebene("Geschosse_Koten", clip=False)
         for (s0, s1), (z, G) in sorted(self.oben.items()):
             if s1 - s0 < 3:
                 continue
             xm = self.X((s0 + s1) / 2)
             o.append(t(xm, self.Y(z + 0.45) - 4.2, ROEM.get(G, ""), 3.4, C["schwarz"], "bold", "middle")
                      + t(xm, self.Y(z + 0.45) - 1.2, f"+{z + 0.45:.2f}".replace(".", ","), 1.6, C["anthrazit"], anchor="middle"))
+        self.ebene("Beschriftung_Freiraum", clip=False)
         for s0, s1, k in self.runs:
             if k == "Garten" and s1 - s0 > 8:
                 xm = self.X((s0 + s1) / 2)
@@ -276,7 +293,7 @@ class Schnitt7(S6.Schnitt):
                     xm = self.X((s0 + s1) / 2)
                     o.append(th(xm, self.Y(4.6), "↑ Nord" if nord else "↓ Süd", 2.0, C["schwarz"], "bold", "middle")
                              + th(xm, self.Y(3.4), "Einbahn", 1.6, C["anthrazit"], anchor="middle"))
-        # Maßkette direkt unter dem Belag, Beschriftung senkrecht darunter
+        self.ebene("Masskette_Belag", clip=False)
         yk = self.Y(0) + 4.0
         kanten = sorted({0.0, self.L} | {round(v, 1) for k in self.oben for v in k} | {round(v, 1) for r in self.runs for v in r[:2]})
         kette = [kanten[0]]
@@ -298,7 +315,9 @@ class Schnitt7(S6.Schnitt):
                 o.append(t(self.X((s0 + s1) / 2), yk + 3.6, "Haus", 1.55, C["schwarz"], anchor="middle"))
         o.append(t(1.5, self.Y(0) - 0.8, "±0,00", 1.6, C["schwarz"]))
         # Fuß: Lageskizze, Legende, Blickrichtung, Maßstab (unten rechts bleibt frei für den Titel der Vorlage)
+        self.ebene("Lageskizze", clip=False)
         self.lageskizze(2.0, self.H - 19.2, 15.0)
+        self.ebene("Titel_Legende_Massstab", clip=False)
         x, y = 20.0, self.H - 17.0
         o.append(t(x, y, f"Schnitt {c['titel']} · M 1:500 · {c['blick']}", 2.2, C["schwarz"], "bold"))
         for i, k in enumerate(("Fahrbahn", "Radweg", "Fußweg", "Platz", "Hof", "Grün", "Garten", "Wasser")):

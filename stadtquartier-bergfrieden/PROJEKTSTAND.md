@@ -105,7 +105,8 @@ PDFs der Nutzerin in `konzept1/stand7/pdf/` (plan_1000_lang = Hauptquelle, Layou
 Kette: `stand7_einlesen.py` (59 Häuser, Geschosse III–VI aus den Ziffern, Mehrfach-Ziffern per Voronoi) → `stand7_modell.py` (Zonen, Gewerbe-EG
 an der Gewerbeader y > 84) → `../konzept2/blender_hoefe.py --szene out7/szene7.json --ziel out7/konzept1_stand7 --mitte 50,20 --breite 700 --render`
 → `schnitte7.py` (A–A' 274 mm / B–B' 423 mm, genau die Rahmen der Vorlage, M 1:500) → `piktos7.py` (36 Piktos K/V/R/O/W/N, Einzeln in
-`out7/pikto_ai/`) → `blatt_piktos7.py` (Gesamtblatt 130×90 + A3). BGF ca. 277.700 m², davon Gewerbe-EG 17.500 m².
+`out7/pikto_ai/`) → `blatt_piktos7.py` (Gesamtblatt 130×90 + A3) → `illustrator7.py` (alle 45 SVGs Illustrator-tauglich in `out7/illustrator/` + `illustrator_stand7.zip`:
+pt statt mm, Freistellung als 2 Textobjekte, Schnitte mit Ebenen Himmel/Hintergrund/Gelände/Gebäude/Bäume/Menschen/Beschriftung). BGF ca. 277.700 m², davon Gewerbe-EG 17.500 m².
 Annahmen: Höfe öffentlich durchwegbar, nur Gemeinschaftsgärten halböffentlich (abends zu); 2 Häuser ohne Ziffer → nächste Ziffer;
 Herz-Dach schematisch (im PDF Bild); Querstraßen-Lage genähert; Bewegungsader-Spuren im Pikto V1 überzeichnet.
 
