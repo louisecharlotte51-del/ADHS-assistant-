@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Konzept I Stand 4</title>
+<style>
+/* VOICE: Planblatt im Designsystem „Südring Tempelhof“: kurze Sätze, Nomen zuerst, Befund vor Bild.
+   IDEA: die zwei Querformat-Blätter zuerst, danach jedes Bauteil einzeln zum Weiterarbeiten.
+   PICTURE: Blatt 1 groß; Piktos als Reihen; Renders als Grundlage zum Nacharbeiten.
+   COLOUR and TYPE: Papier #FEFEFD, Anthrazit #46494B, Titel Altrosa dunkel #8F4F56, Altrosa #C4797F nur für Hinweise; Helvetica.
+   LAYOUT: Blattkopf, Bänder je Thema, Bilder volle Breite. */
+:root{color-scheme:light dark;--bg:light-dark(#FEFEFD,#1b1c1d);--ink:light-dark(#46494B,#e6e6e3);--tit:light-dark(#8F4F56,#e1a3a8);
+--rule:light-dark(#D1D5D7,#3a3c3e);--card:light-dark(#ffffff,#232526);--rosa:light-dark(#F8DEDF,#3a2b2d);--akz:#C4797F;--mut:light-dark(#75797C,#a6aaad)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.56 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{color:var(--tit);line-height:1.1;text-wrap:balance;margin:0 0 .5em;font-weight:500}
+h1{font-size:clamp(32px,4.6vw,48px)}h2{font-size:clamp(24px,2.8vw,30px)}h3{font-size:14px;font-weight:700;letter-spacing:.06em;color:var(--ink)}
+.band{padding:clamp(26px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}.band+.band{border-top:1px solid var(--rule)}
+.nav{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;padding:12px max(5vw,16px);border-bottom:1px solid var(--rule);background:var(--bg)}
+.nav a{color:var(--ink);text-decoration:none;flex:none}.nav a:hover{color:var(--tit)}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}html{scroll-padding-top:60px}
+.kopf{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+figure{margin:0}figure img{width:100%;display:block;border:1px solid var(--rule);background:#fff}
+figcaption{font-size:13px;color:var(--mut);margin-top:6px}
+.lead{font-size:18px;max-width:64ch}.mut{color:var(--mut);font-size:14px}
+.zahlen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin:20px 0}
+.zahlen div{background:var(--card);padding:13px 15px}.zahlen b{display:block;font-size:clamp(24px,3vw,32px);font-weight:500;color:var(--tit);white-space:nowrap}
+.zahlen span{font-size:13px;color:var(--mut)}
+.jetzt{border:1px solid var(--akz);background:var(--rosa);padding:12px 16px;margin:16px 0}
+.zwei{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.breit{margin-top:22px}
+ul.kurz{padding-left:1.2em;max-width:72ch}ul.kurz li{margin:.35em 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;background:var(--card)}
+th,td{text-align:left;vertical-align:top;padding:9px 11px;border-bottom:1px solid var(--rule)}
+th{font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--mut)}td:first-child{font-weight:700;white-space:nowrap}
+td.n{text-align:right;white-space:nowrap}
+.bilder{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.prompt{font-size:13px;background:var(--rosa);padding:9px 12px;margin-top:8px;white-space:pre-wrap}
+button.copy{font:600 13px "Helvetica Neue",Arial,sans-serif;border:1px solid var(--ink);background:transparent;color:var(--ink);padding:6px 12px;min-height:36px;margin-top:6px;cursor:pointer}
+button.copy:focus-visible{outline:2px solid var(--tit);outline-offset:2px}
+.quelle{font-size:13px;color:var(--mut)}.quelle a{color:var(--tit);overflow-wrap:anywhere}
+@media(max-width:900px){.kopf,.zwei,.bilder{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-weight:400}.stack td:empty{display:none}}
+.dl{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.dl a{border:1px solid var(--ink);color:var(--ink);text-decoration:none;padding:7px 12px;font-size:14px;min-height:36px}.dl a:hover{color:var(--tit);border-color:var(--tit)}
+.reihe figure+figure{margin-top:26px}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav class="nav scroll" aria-label="Abschnitte"><a href="#blaetter">Blätter</a><a href="#plaene">Pläne</a><a href="#piktos">Piktos</a><a href="#modell">3D</a><a href="#ki">KI-Nacharbeit</a><a href="#fragen">Offene Fragen</a></nav>
+
+<section class="band" id="blaetter"><div class="wrap kopf">
+<figure><img src="web/blatt1.jpg" alt="Blatt 1 quer: Lageplan 1:2000 mit Grünraum je Feld, Axonometrie, Piktos Entstehung, Areal, Typologien, Dichte"><figcaption>Blatt 1 · quer 130 × 90 cm</figcaption></figure>
+<div>
+<h1>Konzept I „Grüne Adern“, Stand 4: Grünraum statt Hof</h1>
+<p class="lead">Jedes Quartier hat eine eigene Grünraum-Qualität: Platz, Dach, Park, Wald, Garten, Wasser. Der Freiraum im Feld ist öffentlich zugänglich – Höfe bleiben Konzept II vorbehalten.</p>
+<div class="zahlen">
+<div><b>1.476</b><span>Wohnungen</span></div>
+<div><b>ca. 2.800</b><span>Einwohner*innen</span></div>
+<div><b>GFZ 2.00</b><span>netto auf 10.7 ha Baufeldern</span></div>
+<div><b>39 %</b><span>Arbeiten, Schule, Kultur</span></div>
+</div>
+<h3>WAS NEU IST</h3>
+<ul class="kurz">
+<li>Kaltluftschneise: 16 m frei längs der Wasserader – kein Haus steht mehr quer zum Kaltluftstrom vom Feld zum Kanal (kostet ca. 20 Wohnungen).</li>
+<li>Keine Höfe mehr: Q4 sind jetzt freistehende Gartenzeilen mit Parzellen (Erinnerung an die Kolonie), die Schule steht auf der Halle mit Schulhof auf dem Dach.</li>
+<li>Regelwerk in vier Maßstäben (Baufeld, Zwischenraum, Freiraum, Erschließung) – als Piktos und als Marken B1–E1 in den 1:1000-Plänen, dazu Quartiersgaragen „P“.</li>
+<li>Station als Lotusblatt: Adern laufen zur Mitte, ein überdachter Stiel führt zum Bahnhofsplatz – dort beginnt die Wasserader.</li>
+<li>Schnitt B–B neu: Werk – Park – Wald in einem Bild.</li>
+<li>Neue Pikto-Reihe „Wie die Idee entstand“; alle Piktos als Illustrator-Kacheln.</li>
+</ul>
+<div class="dl"><a href="https://github.com/louisecharlotte51-del/ADHS-assistant-/raw/claude/stoic-fermat-pe2j98/stadtquartier-bergfrieden/konzept1/out4/konzept1_stand4_blaetter.pdf" target="_blank" rel="noopener">Blätter als PDF</a><a href="https://github.com/louisecharlotte51-del/ADHS-assistant-/raw/claude/stoic-fermat-pe2j98/stadtquartier-bergfrieden/konzept1/out4/konzept1_stand4_piktos_illustrator.zip" target="_blank" rel="noopener">Piktos für Illustrator (36 SVG)</a><a href="https://github.com/louisecharlotte51-del/ADHS-assistant-/raw/claude/stoic-fermat-pe2j98/stadtquartier-bergfrieden/konzept1/out4/konzept1_stand4_3d.zip" target="_blank" rel="noopener">3D: 3DM, Blend, FBX, OBJ, DXF</a></div>
+<p class="mut">Downloads öffnen sich über GitHub (eingeloggt).</p>
+</div></div>
+<div class="wrap breit"><figure><img src="web/blatt2.jpg" alt="Blatt 2 quer: Regelplan und Hauptplatz 1:1000 mit Regelmarken, Piktos Regelwerk und Grünräume, Schnitte A–A und B–B" loading="lazy"><figcaption>Blatt 2 · quer 130 × 70 cm</figcaption></figure></div>
+</section>
+
+<section class="band" id="plaene"><div class="wrap">
+<h2>Pläne</h2>
+<div class="zwei">
+<figure><img src="web/lageplan.jpg" alt="Lageplan 1:2000: Baufelder in der Farbe ihres Grünraums, Baulinien, Loop" loading="lazy"><figcaption>Plan 01 · 1:2000 · Felder in der Farbe ihres Grünraums</figcaption></figure>
+<div>
+<figure><img src="web/regelplan.jpg" alt="Regelplan 1:1000: Lotusblatt mit Stiel, Bahnhofsplatz, Werkhallen mit Gartendach, Schule auf der Halle, Regelmarken" loading="lazy"><figcaption>Plan 02 · Regelplan 1:1000 · Marken B1–E1 = Piktos</figcaption></figure>
+<figure class="breit"><img src="web/hauptplatz.jpg" alt="Hauptplatz 1:1000: Villen im Park, Gartenzeilen mit Parzellen, Staffage" loading="lazy"><figcaption>Plan 03 · Hauptplatz, Park und Gärten 1:1000</figcaption></figure>
+</div></div>
+<figure class="breit"><img src="web/schnitte.jpg" alt="Schnitt A–A Ankunft durchs Tor, Schnitt B–B Werk, Park, Wald" loading="lazy"><figcaption>Schnitte 1:500 · B–B zeigt den Morph vom Werk zum Wald</figcaption></figure>
+</div></section>
+
+<section class="band" id="piktos"><div class="wrap reihe">
+<h2>Piktos</h2>
+<p class="lead">Jede Kachel liegt zusätzlich als eigenes SVG vor (150 × 195 mm, Gruppen „Kachel“, „Grafik“, „Rahmen“, „Text“, Schrift als Text, Farben als Hex). In Illustrator öffnen, fertig.</p>
+<figure><img src="web/pikto_F.jpg" alt="Serie F: Kleingärten, zwei Pole, Grüne Adern, Baufelder, Grünraum je Quartier, Form folgt Grün" loading="lazy"><figcaption>F · Wie die Idee entstand</figcaption></figure>
+<figure><img src="web/pikto_B.jpg" alt="Serie B: Baulinie, Grünraum im Feld, Fuge, Loop, Wasser, Erschließung am Rand" loading="lazy"><figcaption>B · Regelwerk in vier Maßstäben (Marken im Plan)</figcaption></figure>
+<figure><img src="web/pikto_D.jpg" alt="Serie D: Platz, Dach, Park, Wald, Garten, Wasser" loading="lazy"><figcaption>D · Fünf Grünräume und ein Platz</figcaption></figure>
+<figure><img src="web/pikto_A.jpg" alt="Serie A: Areal in sechs Bildern" loading="lazy"><figcaption>A · Das Areal in sechs Bildern</figcaption></figure>
+<figure><img src="web/pikto_C.jpg" alt="Serie C: sechs Typologien als Axonometrie" loading="lazy"><figcaption>C · Sechs Typologien</figcaption></figure>
+<figure><img src="web/pikto_E.jpg" alt="Serie E: Dichte, Geschossigkeit, Höhe, Material, Gestaltung, Mobilität" loading="lazy"><figcaption>E · Pflicht-Piktos Dichte, Höhe, Material</figcaption></figure>
+</div></section>
+
+<section class="band" id="modell"><div class="wrap">
+<h2>3D und Perspektiven</h2>
+<p class="lead">Skizzenhaft mit mehr Plastizität: Schattenflächen schraffiert, Linien leicht gezittert, Menschen im Raum.</p>
+<figure><img src="web/k4_luft.jpg" alt="Axonometrie von Süden, skizzenhaft" loading="lazy"><figcaption>Axonometrie von Süden</figcaption></figure>
+<div class="bilder breit">
+<figure><img src="web/k4_bahnhofsplatz.jpg" alt="Bahnhofsplatz durchs Tor" loading="lazy"><figcaption>Bahnhofsplatz durchs Tor</figcaption></figure>
+<figure><img src="web/k4_hauptplatz.jpg" alt="Hauptplatz im Park" loading="lazy"><figcaption>Hauptplatz im Park</figcaption></figure>
+<figure><img src="web/k4_waldhaeuser.jpg" alt="Waldhäuser vom Weg" loading="lazy"><figcaption>Waldhäuser</figcaption></figure>
+</div>
+<h3 class="breit">DATEIEN</h3>
+<ul class="kurz">
+<li><b>Rhino (.3dm):</b> alle Häuser als Volumen, 17 Ebenen (Bebauung, Kontext, Freiraum je Art, Station, Loop, Bäume, Menschen).</li>
+<li><b>Blender (.blend):</b> Szene mit Kameras und Skizzen-Stil.</li>
+<li><b>DWG:</b> hier nicht direkt erzeugbar. 3DM oder DXF in Rhino, AutoCAD oder Vectorworks öffnen und „Speichern unter → DWG“ (1 Minute).</li>
+</ul>
+</div></section>
+
+<section class="band" id="ki"><div class="wrap">
+<h2>KI-Nacharbeit: so wird es lebendig statt gleich</h2>
+<p class="lead">Warum bisher alles gleich aussah: das Render wurde als Bild zum Bearbeiten genommen. Dann hält die KI fast jedes Pixel fest. Besser: Render nur als Struktur, Stil aus einem zweiten Bild.</p>
+<ol class="kurz">
+<li><b>Nano Banana:</b> zwei Bilder hochladen – Bild 1 unser Render, Bild 2 eine Skizze aus eurem Miro (Stil). Prompt unten kopieren.</li>
+<li><b>Firefly:</b> „Text zu Bild“ → Komposition = unser Render, Stärke 60–70 %. Stil = eure Referenzskizze, Stärke 40–50 %. Inhaltstyp „Kunst“.</li>
+<li>Nicht „bearbeiten“, sondern „neu zeichnen“ verlangen; 3–4 Varianten erzeugen, die beste behalten.</li>
+<li>Danach in Photoshop die Freestyle-Linien des Renders (Multiplizieren, 40 %) darüberlegen – so bleibt die Geometrie exakt.</li>
+</ol>
+<div class="prompt" id="p0">Use image 1 only for camera, composition and building volumes. Redraw the whole scene from scratch as a lively hand-drawn urban design competition sketch in the style of image 2: loose black fineliner lines with small overshoots, soft grey pencil hatching on walls in shadow, pale marker colours only – light sand paving, sage green lawn and trees, aqua water channel, one dusty-pink path. Give the buildings timber and light brick facades with window rhythms and balconies with plants. Fill the space with everyday life: people walking and cycling, families sitting at the water edge, children playing, a small market stall, bicycles parked. White paper background, airy, no sky gradient, no photorealism, no glow, no text.</div>
+<button class="copy" data-i="0" type="button">Prompt kopieren</button>
+<p class="mut">Firefly, Negativ-Prompt: photorealistic, 3D render, glossy, neon, dramatic sky, lens flare, text, watermark.</p>
+</div></section>
+
+<section class="band" id="fragen"><div class="wrap">
+<h2>Offene Fragen an euch</h2>
+<ul class="kurz">
+<li><b>Q4 Dichte:</b> Gartenzeilen ergeben GFZ 1,2. Passt das, oder lieber eine Zeile mehr (dann schmalere Gärten)?</li>
+<li><b>Schule auf der Halle:</b> Schulhof auf dem Dach von 1.1 – trägt ihr die Idee mit?</li>
+<li><b>Lotusblatt:</b> Stiel als überdachter Weg zum Bahnhofsplatz – gut so, oder lieber offen?</li>
+<li><b>Badebucht:</b> Gehört der Uferstreifen zum Plangebiet?</li>
+</ul>
+</div></section>
+
+<script>
+document.addEventListener("click",async e=>{const b=e.target.closest("button.copy");if(!b)return;const t=document.getElementById("p"+b.dataset.i).textContent;
+try{await navigator.clipboard.writeText(t);b.textContent="Kopiert"}catch(_){b.textContent="Bitte markieren und kopieren"}setTimeout(()=>b.textContent="Prompt kopieren",1800)});
+</script>
+</body>
+</html>

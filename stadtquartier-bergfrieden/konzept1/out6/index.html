@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Konzept I Stand 6</title>
+<style>
+/* VOICE: Planblatt im Designsystem „Südring Tempelhof“: kurze Sätze, Befund vor Bild.
+   IDEA: dein überarbeiteter Plan als Modell, geprüft, und das Konzept neu darauf gezeichnet.
+   PICTURE: Luftbild des 3D-Modells, danach Kennwerte und vier Pikto-Reihen.
+   COLOUR and TYPE: wie Stand 4/5: Papier, Anthrazit, Altrosa dunkel für Titel, Aqua nur für Wasser; Helvetica.
+   LAYOUT: Kopf mit Bild, Bänder je Thema. */
+
+:root{color-scheme:light dark;--bg:light-dark(#FEFEFD,#1b1c1d);--ink:light-dark(#46494B,#e6e6e3);--tit:light-dark(#8F4F56,#e1a3a8);
+--rule:light-dark(#D1D5D7,#3a3c3e);--card:light-dark(#ffffff,#232526);--rosa:light-dark(#F8DEDF,#3a2b2d);--akz:#C4797F;--mut:light-dark(#75797C,#a6aaad)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.56 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{color:var(--tit);line-height:1.1;text-wrap:balance;margin:0 0 .5em;font-weight:500}
+h1{font-size:clamp(32px,4.6vw,48px)}h2{font-size:clamp(24px,2.8vw,30px)}h3{font-size:14px;font-weight:700;letter-spacing:.06em;color:var(--ink)}
+.band{padding:clamp(26px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}.band+.band{border-top:1px solid var(--rule)}
+.nav{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;padding:12px max(5vw,16px);border-bottom:1px solid var(--rule);background:var(--bg)}
+.nav a{color:var(--ink);text-decoration:none;flex:none}.nav a:hover{color:var(--tit)}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}html{scroll-padding-top:60px}
+.kopf{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+figure{margin:0}figure img{width:100%;display:block;border:1px solid var(--rule);background:#fff}
+figcaption{font-size:13px;color:var(--mut);margin-top:6px}
+.lead{font-size:18px;max-width:64ch}.mut{color:var(--mut);font-size:14px}
+.zahlen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin:20px 0}
+.zahlen div{background:var(--card);padding:13px 15px}.zahlen b{display:block;font-size:clamp(24px,3vw,32px);font-weight:500;color:var(--tit);white-space:nowrap}
+.zahlen span{font-size:13px;color:var(--mut)}
+.jetzt{border:1px solid var(--akz);background:var(--rosa);padding:12px 16px;margin:16px 0}
+.zwei{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.breit{margin-top:22px}
+ul.kurz{padding-left:1.2em;max-width:72ch}ul.kurz li{margin:.35em 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;background:var(--card)}
+th,td{text-align:left;vertical-align:top;padding:9px 11px;border-bottom:1px solid var(--rule)}
+th{font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--mut)}td:first-child{font-weight:700;white-space:nowrap}
+td.n{text-align:right;white-space:nowrap}
+.bilder{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.prompt{font-size:13px;background:var(--rosa);padding:9px 12px;margin-top:8px;white-space:pre-wrap}
+button.copy{font:600 13px "Helvetica Neue",Arial,sans-serif;border:1px solid var(--ink);background:transparent;color:var(--ink);padding:6px 12px;min-height:36px;margin-top:6px;cursor:pointer}
+button.copy:focus-visible{outline:2px solid var(--tit);outline-offset:2px}
+.quelle{font-size:13px;color:var(--mut)}.quelle a{color:var(--tit);overflow-wrap:anywhere}
+@media(max-width:900px){.kopf,.zwei,.bilder{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-weight:400}.stack td:empty{display:none}}
+.dl{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.dl a{border:1px solid var(--ink);color:var(--ink);text-decoration:none;padding:7px 12px;font-size:14px;min-height:36px}.dl a:hover{color:var(--tit);border-color:var(--tit)}
+.reihe figure+figure{margin-top:26px}
+
+.ok{color:#5E8898;font-weight:700}.warn{color:#8F4F56;font-weight:700}
+</style>
+</head>
+<body>
+<nav class="nav scroll" aria-label="Abschnitte"><a href="#modell">Modell</a><a href="#pruefung">Prüfung</a><a href="#wasser">Regen</a><a href="#piktos">Konzept-Piktos</a><a href="#fragen">Offene Fragen</a></nav>
+
+<section class="band" id="modell"><div class="wrap kopf">
+<figure><a href="web/luft.jpg"><img src="web/luft.jpg" alt="Luftbild des 3D-Modells: Kreisel-Bahnhof, vier Höfe in Q1, Wasserkette, Park, Gartenstadt, Waldhäuser, Wassergarten und Fingerbecken"></a><figcaption>3D-Modell aus deinem Plan „Grüne Adern CAD“ · Rosa = Gewerbe im EG</figcaption></figure>
+<div>
+<h1>Stand 6: dein überarbeiteter Plan als Modell</h1>
+<p class="lead">Ich habe deinen neuen Plan eingelesen, gebaut und geprüft. Das Konzept „Herzkreislauf“ ist neu auf deinen Plan gezeichnet.</p>
+<div class="zahlen">
+<div><b>ca. 1.900</b><span>Wohnungen gesamt</span></div>
+<div><b>16.900 m²</b><span>Gewerbe im EG der Höfe</span></div>
+<div><b>29 m</b><span>Kaltluftschneise an der Ader frei</span></div>
+<div><b>39</b><span>Stellen mit knappen Abständen</span></div>
+</div>
+<div class="jetzt"><b>Als Nächstes:</b> Geschosse prüfen (Tabelle unten) – sie sind aus Stand 5 übernommen.</div>
+<div class="dl"><a href="https://github.com/louisecharlotte51-del/ADHS-assistant-/raw/claude/stoic-fermat-pe2j98/stadtquartier-bergfrieden/konzept1/out6/konzept1_stand6.3dm" target="_blank" rel="noopener">3D als Rhino (.3dm)</a><a href="https://github.com/louisecharlotte51-del/ADHS-assistant-/raw/claude/stoic-fermat-pe2j98/stadtquartier-bergfrieden/konzept1/out6/konzept1_stand6.blend" target="_blank" rel="noopener">3D als Blender</a><a href="https://github.com/louisecharlotte51-del/ADHS-assistant-/raw/claude/stoic-fermat-pe2j98/stadtquartier-bergfrieden/konzept1/STAND6.md" target="_blank" rel="noopener">Text zum Nachlesen</a></div>
+<p class="mut">Downloads öffnen sich über GitHub (eingeloggt).</p>
+</div></div></section>
+
+<section class="band" id="pruefung"><div class="wrap">
+<h2>Prüfung und Kennwerte</h2>
+<p class="lead">Kaltluft passt. Eng wird es an den Hofecken in Q1 und zwischen den kleinen Waldhäusern in Q3.</p>
+<div class="scroll"><table>
+<thead><tr><th>Quartier</th><th>Häuser</th><th>Geschosse</th><th>GFZ</th><th>BGF</th><th>Wohnungen</th></tr></thead>
+<tbody><tr><td>A Bahnhof</td><td class="n">7</td><td class="n">3/5 G</td><td class="n">0,97</td><td class="n">13.103 m²</td><td class="n">ca. 150</td></tr><tr><td>Nordost an der A100</td><td class="n">3</td><td class="n">2/5 G</td><td class="n">0,73</td><td class="n">2.741 m²</td><td class="n">ca. 30</td></tr><tr><td>Q1 Höfe (Gewerbe)</td><td class="n">17</td><td class="n">6 G</td><td class="n">1,28</td><td class="n">86.687 m²</td><td class="n">ca. 790</td></tr><tr><td>Q2 Park</td><td class="n">8</td><td class="n">5 G</td><td class="n">0,91</td><td class="n">23.059 m²</td><td class="n">ca. 260</td></tr><tr><td>Q3 Stadtwald</td><td class="n">18</td><td class="n">3/4 G</td><td class="n">0,78</td><td class="n">21.230 m²</td><td class="n">ca. 240</td></tr><tr><td>Q4 Gartenstadt</td><td class="n">18</td><td class="n">2/4 G</td><td class="n">0,87</td><td class="n">32.418 m²</td><td class="n">ca. 370</td></tr><tr><td>Q5 Wassergarten 5.1</td><td class="n">3</td><td class="n">4 G</td><td class="n">0,81</td><td class="n">5.339 m²</td><td class="n">ca. 60</td></tr></tbody></table></div>
+<p class="mut">Geschosse aus Stand 5: Q1 6 G (EG 5 m Gewerbe, Obergeschosse 3 m vom Hof zurück), Q2 5, Q3 3 (große Häuser 4), Q4 4 (Anbauten 2), 5.1 und Bahnhof 4–5.
+GFZ bezogen auf die Hülle der Häuser + 15 m, weil dein PDF keine Feldgrenzen enthält – deshalb nicht 1:1 mit Stand 5 vergleichbar.</p>
+<ul class="kurz breit">
+<li><span class="warn">Q1 Höfe (13 Stellen):</span> Hofecken 6–8 m, nötig 15,8 m bei 6 G → Ecken schließen oder weiter öffnen. Der Rücksprung oben hilft zur Hofseite.</li>
+<li><span class="warn">Q3 Waldhäuser (16 Stellen):</span> 6–7 m, nötig 9,6–10,8 m → je zwei koppeln oder Gruppen lockern.</li>
+<li><span class="warn">Q4 Gartenstadt (5 Stellen):</span> kleine Anbauten nah an den Zeilen – mit 2 G meist unkritisch.</li>
+<li><span class="ok">Kaltluft:</span> zwischen den Häusern an der Ader bleiben 29–37 m frei.</li>
+</ul>
+</div></section>
+
+<section class="band" id="wasser"><div class="wrap">
+<h2>Regenwasser</h2>
+<p class="lead">Die Teiche halten ca. 983 m³ von 1.615 m³ Starkregen. Den Rest nehmen Ader und Fingerbecken (1.841 m²) auf – oder Mulden in Q2 und Q4.</p>
+<div class="scroll"><table>
+<thead><tr><th>Bereich</th><th>Bedarf</th><th>Teiche</th><th>Saldo m³</th></tr></thead>
+<tbody><tr><td>A Bahnhof</td><td class="n">196 m³</td><td class="n">127 m² → 64 m³</td><td class="n">−132</td></tr><tr><td>Nordost an der A100</td><td class="n">44 m³</td><td class="n">0 m² → 0 m³</td><td class="n">−44</td></tr><tr><td>Q1 Höfe (Gewerbe)</td><td class="n">712 m³</td><td class="n">1351 m² → 675 m³</td><td class="n">−37</td></tr><tr><td>Q2 Park</td><td class="n">181 m³</td><td class="n">0 m² → 0 m³</td><td class="n">−181</td></tr><tr><td>Q3 Stadtwald</td><td class="n">143 m³</td><td class="n">76 m² → 38 m³</td><td class="n">−105</td></tr><tr><td>Q4 Gartenstadt</td><td class="n">281 m³</td><td class="n">139 m² → 70 m³</td><td class="n">−211</td></tr><tr><td>Q5 Wassergarten 5.1</td><td class="n">58 m³</td><td class="n">272 m² → 136 m³</td><td class="n">+78</td></tr></tbody></table></div>
+<p class="mut">Überschlag wie Stand 5: 30 mm Starkregen, Gründach 0,5, Wege 0,6, Teiche 0,5 m Einstau. Wasserkette zählt zu Q1, weil sie zwischen den Höfen liegt.</p>
+</div></section>
+
+<section class="band" id="piktos"><div class="wrap reihe">
+<h2>Konzept-Piktos auf deinem Plan</h2>
+<p class="lead">Alle Kacheln sind aus deiner echten Geometrie gezeichnet. Jede liegt auch einzeln für Illustrator vor (out6/pikto_ai).</p>
+<figure><img src="web/pikto_K.jpg" alt="Herzkreislauf – das Konzept auf deinem Plan" loading="lazy"><figcaption>K · Herzkreislauf – das Konzept auf deinem Plan</figcaption></figure><figure><img src="web/pikto_W.jpg" alt="Wasser trocken und nach Starkregen" loading="lazy"><figcaption>W · Wasser trocken und nach Starkregen</figcaption></figure><figure><img src="web/pikto_S.jpg" alt="Besondere Orte" loading="lazy"><figcaption>S · Besondere Orte</figcaption></figure><figure><img src="web/pikto_M.jpg" alt="Vom Gewerbe zum Wald – deine Häuser als Volumen" loading="lazy"><figcaption>M · Vom Gewerbe zum Wald – deine Häuser als Volumen</figcaption></figure><figure><img src="web/pikto_P.jpg" alt="Öffentlich, halböffentlich, privat" loading="lazy"><figcaption>P · Öffentlich, halböffentlich, privat</figcaption></figure>
+</div></section>
+
+<section class="band" id="fragen"><div class="wrap">
+<h2>Offene Fragen an dich</h2>
+<ul class="kurz">
+<li><b>Geschosse:</b> Stimmen Q1 6, Q2 5, Q3 3–4, Q4 4, 5.1 4 und Bahnhof 5?</li>
+<li><b>Bahnhofshäuser:</b> Die drei Häuser nordöstlich an der A100 (Nordost) – Werkhof/Garage oder Wohnen?</li>
+<li><b>Export:</b> DXF aus Vectorworks wäre genauer als das PDF (Feldgrenzen, Höhen).</li>
+</ul>
+</div></section>
+</body>
+</html>

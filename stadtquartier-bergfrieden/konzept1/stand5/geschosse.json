@@ -1,0 +1,10 @@
+{
+ "quelle": "Rote Zahlen der Nutzerin in IMG_7978 (30.11.), per Bildabgleich verortet (lokale Koordinaten). Rest = Regeln unten.",
+ "rot": [[-2, 96, 5], [58, 99, 6], [27, -125, 4], [-17, -123, 4], [-88, -137, 3], [-9, -153, 3], [-34, -168, 3], [-90, -164, 3], [27, -181, 4], [-5, -185, 3]],
+ "standard": {"1": 6, "2": 5, "3": 3, "4": 4},
+ "regeln": {
+  "Q3 große Häuser (> 300 m²)": 4,
+  "Q4 Anbauten (< 100 m²)": 2,
+  "Q1 Obergeschosse schmaler um m": 3
+ }
+}
