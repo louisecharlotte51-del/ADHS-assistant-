@@ -9,55 +9,65 @@ from shapely.geometry import box
 from shapely.ops import unary_union
 import piktos4 as P4
 import piktos7 as P
-from piktos3 import C, geo, text
+import piktos3 as P3
+from piktos3 import C, geo, kreis, linie, text
 
 P4.OUT_AI = os.path.join(P.HIER, "out7", "pikto_ai_axo")
 FARBE = {"auto": C["anthrazit"], "rad": C["petrol"], "fuss": C["altrosa"], "platz": "#E7B98B"}   # Ocker hell aus der Palette
 
 
 def strassen():
-    """Autostraßen nach dem Verkehrskonzept (im Plan sind Fahrbahn und Gehweg beide hellgrau): Bewegungsader als zwei
-    Einbahnspuren neben dem Radweg, Außenachsen mit Gegenverkehr, Querstraßen zur Bewegungsader. Breiten leicht überzeichnet."""
-    from shapely.geometry import LineString
-    ax, L = P.achse_x, []
-    for dx in (-8.5, 8.8):                                               # Spuren etwas weiter außen, damit der Radweg frei bleibt
-        L.append((LineString([(ax(-215) + dx, -215), (ax(265) + dx, 265)]), 4.5))
-    L += [(LineString([(P.X_W, P.Y_W[0]), (P.X_W, P.Y_W[1])]), 4.5), (LineString([(P.X_O, P.Y_O[0]), (P.X_O, P.Y_O[1])]), 4.5)]
-    L += [(LineString([(P.X_W, y), (ax(y) - 8.5, y)]), 3.5) for y in (P.Y_W[0], P.Y_MITTE_W, P.Y_W[1])]
-    L += [(LineString([(ax(y) + 8.8, y), (P.X_O, y)]), 3.5) for y in P.Y_O]
-    return unary_union([l.buffer(r, cap_style=2) for l, r in L])
+    """Autostraßen als Mittellinien nach dem Verkehrskonzept: Bewegungsader (2 Einbahnspuren), Außenachsen, Querstraßen."""
+    ax = P.achse_x
+    spuren = [[(ax(-215) + dx, -215), (ax(265) + dx, 265)] for dx in (-8.5, 8.8)]
+    netz = [[(P.X_W, P.Y_W[0]), (P.X_W, P.Y_W[1])], [(P.X_O, P.Y_O[0]), (P.X_O, P.Y_O[1])]]
+    netz += [[(P.X_W, y), (ax(y) - 8.5, y)] for y in (P.Y_W[0], P.Y_MITTE_W, P.Y_W[1])]
+    netz += [[(ax(y) + 8.8, y), (P.X_O, y)] for y in P.Y_O]
+    return spuren, netz
 
 
-def flaechen(farbe):
-    return unary_union([g for f, g, w in P.BODEN if f == farbe and g.intersects(P.QUARTIER.buffer(80))])
+def linie_k(k, pts, farbe, w, dash=None):
+    return linie([k.p(*q) for q in pts], farbe, w, dash=dash, cap="round", join="round")
+
+
+def fusspfeil(k, pts, farbe, w=2.2):
+    """Gestrichelter, geglätteter Pfeil (Fußwege durch die grünen Adern)."""
+    q = P3.chaikin([k.p(*a) for a in pts], 2) if len(pts) > 2 else [k.p(*a) for a in pts]
+    return linie(q[:-1], farbe, w, dash="5 3.5", cap="round", join="round") + P3.spitze(q[-2], q[-1], w, farbe)
 
 
 def karte():
+    """Nur Linien und Pfeile auf hellem Plan: Auto Anthrazit, Rad Petrol, Fuß Altrosa gestrichelt, Plätze als Punkte."""
     k = P.GANZ
-    o = P.grund(k, blass=0.92, haeuser="weiss")
-    auto = strassen().difference(P.GEB.buffer(0.5))
-    rad = unary_union(P.RAD)
-    fuss = flaechen((0.93, 0.93, 0.94)).difference(P.GEB.buffer(0.5)).difference(auto)
-    platz = unary_union([flaechen((0.88, 0.67, 0.47)), flaechen((0.95, 0.93, 0.84))])
-    assert not auto.is_empty and not rad.is_empty and not fuss.is_empty, "Wegeflächen fehlen im Plan"
-    o += geo(k.g(platz), FARBE["platz"]) + geo(k.g(fuss), FARBE["fuss"]) + geo(k.g(auto), FARBE["auto"]) + geo(k.g(rad), FARBE["rad"])
-    for g in P.HAUS.values():                                            # Häuser obenauf, damit kein Weg sie überdeckt
-        o += geo(k.g(g), C["weiss"], C["schwarz"], 0.5)
-    for a, b in ((250, 120), (60, -70)):                                 # Fahrtrichtung als weiße Markierung auf den Spuren
-        o += k.pfeil([(P.achse_x(a) - 8.5, a), (P.achse_x(b) - 8.5, b)], 1.8, C["weiss"], glatt=False)
-        o += k.pfeil([(P.achse_x(b - 30) + 8.8, b - 30), (P.achse_x(a - 30) + 8.8, a - 30)], 1.8, C["weiss"], glatt=False)
-    for x, (y0, y1) in ((P.X_W, P.Y_W), (P.X_O, P.Y_O)):                 # Außenachsen: Gegenverkehr daneben
+    o = P.grund(k, blass=0.94, haeuser="grau")
+    spuren, netz = strassen()
+    for pts in netz:
+        o += linie_k(k, pts, FARBE["auto"], 2.2)
+    (a0, a1), (b0, b1) = spuren                                          # Einbahnspuren = durchgehende Pfeile: links nach Süden, rechts nach Norden
+    o += k.pfeil([a1, a0], 2.4, FARBE["auto"], glatt=False) + k.pfeil([b0, b1], 2.4, FARBE["auto"], glatt=False)
+    for x, (y0, y1) in ((P.X_W, P.Y_W), (P.X_O, P.Y_O)):                 # Außenachsen: Gegenverkehr
         ym = (y0 + y1) / 2
-        o += k.pfeil([(x - 12, ym + 55), (x - 12, ym - 55)], 2.2, C["anthrazit"], glatt=False)
-        o += k.pfeil([(x + 12, ym - 55), (x + 12, ym + 55)], 2.2, C["anthrazit"], glatt=False)
-    for j, (n_, t) in enumerate((("auto", "Autostraße"), ("rad", "Radweg"), ("fuss", "Fußweg"), ("platz", "Platz"))):
-        o += geo(box(208, 12 + j * 16, 220, 22 + j * 16), FARBE[n_], C["schwarz"], 0.3) + text(225, 21 + j * 16, t, 9, C["schwarz"])
-    return o
+        o += k.pfeil([(x - 9, ym + 45), (x - 9, ym - 45)], 1.8, FARBE["auto"], glatt=False)
+        o += k.pfeil([(x + 9, ym - 45), (x + 9, ym + 45)], 1.8, FARBE["auto"], glatt=False)
+    rad = unary_union(P.RAD)
+    assert not rad.is_empty, "Radwege fehlen im Plan"
+    o += geo(k.g(rad.buffer(0.6)), FARBE["rad"])                         # Radwege sind schmal: als Band
+    for pts in [P.AORTA] + list(P.ARME.values()):                        # Fußwege entlang der grünen Adern
+        o += fusspfeil(k, pts, FARBE["fuss"])
+    for g in P.PLAETZE:
+        if g.area > 150:
+            u, v = k.p(g.centroid.x, g.centroid.y)
+            o += kreis(u, v, 3.2, FARBE["platz"], C["schwarz"], 0.4)
+    leg = (("auto", "Autostraße", None), ("rad", "Radweg", None), ("fuss", "Fußweg", "5 3.5"))
+    for j, (n_, t, dash) in enumerate(leg):
+        y = 17 + j * 16
+        o += linie([(208, y), (222, y)], FARBE[n_], 2.4, dash=dash) + text(227, y + 3.5, t, 9, C["schwarz"])
+    return o + kreis(215, 17 + 3 * 16, 3.2, FARBE["platz"], C["schwarz"], 0.4) + text(227, 20.5 + 3 * 16, "Platz", 9, C["schwarz"])
 
 
 def main():
     body = karte()
-    P4.ai_kachel("V", 6, "V6 Wegenetz", "Autos außen und in der Bewegungsader, Rad in der Mitte und durch den Park, Fußwege überall.", body)
+    P4.ai_kachel("V", 6, "V6 Wegenetz", "Autos außen und in der Bewegungsader, Rad in der Mitte, zu Fuß durch die grünen Adern.", body)
     kachel = os.path.join(P4.OUT_AI, "V", "V6_Wegenetz.svg")
     gross = os.path.join(P.HIER, "out7", "karte_wege.svg")
     s = open(kachel, encoding="utf-8").read()
