@@ -236,7 +236,7 @@ function deckCard(t, i) {
   const step = steps[k];
   const td = today();
   const due = t.due ? Logic.dueLabel(t.due, td) : '';
-  return `<article class="dcard${i === 0 ? ' top' : ''}" data-card="${t.id}" style="z-index:${10 - i};transform:${tf(slot(i))}"${i ? ' aria-hidden="true"' : ''}>
+  return `<article class="dcard${i === 0 ? ' top' : ''}" data-card="${t.id}" style="--t:var(--${t.area});z-index:${10 - i};transform:${tf(slot(i))}"${i ? ' aria-hidden="true"' : ''}>
     <div class="margin">${step && step.min ? `<span class="dur">${step.min}<small>Min</small></span>` : ''}</div>
     <div class="body">
       <div class="meta"><span class="achip" style="--t:var(--${t.area})">${svg(t.area)}${esc(area(t.area).name)}</span>${due ? `<span class="due${t.due <= td ? ' hot' : ''}">${esc(due.startsWith('überfällig') ? due : `Frist ${due}`)}</span>` : ''}</div>
