@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Zentrale</title>
   <meta name="description" content="ADHS-Kommandozentrale: Uni, Arbeit, Privat, Partei und Projekt an einem Ort">
-  <meta name="theme-color" content="#f4ece2" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#f4ece2" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#E2E6D9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#E2E6D9" media="(prefers-color-scheme: dark)">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -14,13 +14,17 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preload" href="fonts/Newsreader-300-600-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/InstrumentSans-400-600-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <header class="bar" id="bar"></header>
   <div class="shell">
     <nav class="nav" id="nav" aria-label="Bereiche"></nav>
     <main id="main" tabindex="-1"></main>
   </div>
+  <nav class="tabs" id="tabs" aria-label="Hauptnavigation"></nav>
   <div id="sheet" class="sheet" hidden>
     <div class="sheet-card" id="sheet-card" role="dialog" aria-modal="true"></div>
   </div>
