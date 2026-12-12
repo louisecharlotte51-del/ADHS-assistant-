@@ -101,6 +101,7 @@ function completeTask(t) {
 }
 
 function doneStep(t) {
+  if (!getCfg().seenHint) setCfg({ ...getCfg(), seenHint: true });
   const s = t.steps.find((x) => !x.done);
   if (s) {
     s.done = true;
@@ -139,11 +140,6 @@ function taskItem(t, opts = {}) {
 
 /* ---------- Ansichten ---------- */
 
-function greet() {
-  const h = new Date().getHours();
-  return h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend';
-}
-
 // Heute abgehakte Schritte; eine Aufgabe ohne Schritte zählt als einer
 const doneToday = () => {
   const td = today();
@@ -170,32 +166,25 @@ const openCount = () => state.tasks.filter((t) => t.status !== 'done').length;
 function renderNow() {
   const td = today();
   const open = state.tasks.filter((t) => t.status !== 'done');
-  const week = Logic.weekDays(td);
-  const overdue = open.filter((t) => t.due && t.due < td).length;
-  const dueWeek = open.filter((t) => t.due && t.due >= td && t.due <= week[6]).length;
-  const kpis = `<div class="kpis">
-      <button class="kpi" data-view="week"><b>${overdue}${overdue ? '<i aria-hidden="true"></i>' : ''}</b><span>überfällig</span></button>
-      <button class="kpi" data-view="week"><b>${dueWeek}</b><span>Fristen diese Woche</span></button>
-      <div class="kpi"><b>${doneToday()}</b><span>heute erledigt</span></div></div>`;
   const tiles = areas().map((a, i, arr) => {
     const mine = open.filter((t) => t.area === a.id);
     const nd = mine.filter((t) => t.due).sort((x, y) => (x.due < y.due ? -1 : 1))[0];
     const sub = nd ? `${Logic.dueLabel(nd.due, td)}: ${nd.title}` : mine.length ? 'ohne Frist' : 'nichts offen';
-    return `<button class="tile${i === arr.length - 1 ? ' wide' : ''}" style="--t:var(--${a.id})" data-view="${a.id}"><span class="ic">${svg(a.id)}</span><b><span class="nm">${esc(a.name)}</span><span class="mono">${mine.length}</span></b><span>${esc(sub)}</span></button>`;
+    return `<button class="tile${i === arr.length - 1 ? ' wide' : ''}" style="--t:var(--${a.id})" data-view="${a.id}"><span class="ic">${svg(a.id)}</span><b><span class="nm">${esc(a.name)}</span><span class="cnt">${mine.length}</span></b><span>${esc(sub)}</span></button>`;
   }).join('');
   return `<div class="now">
     <div class="col">
-      <header class="hello"><p class="date">${new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</p><h1>${greet()}, Charlotte.</h1></header>
+      <header class="hello"><h1>${new Date().toLocaleDateString('de-DE', { weekday: 'long' })}</h1><p class="date">${new Date().toLocaleDateString('de-DE', { day: 'numeric', month: 'long' })}, KW ${isoWeek(td)}</p></header>
       ${quickAdd()}
       ${renderDeck(open)}
     </div>
-    <aside class="rail" aria-label="Überblick">${kpis}${renderAgenda(td)}${renderFristen(open, td)}</aside>
+    <aside class="rail" aria-label="Überblick">${renderAgenda(td)}${renderFristen(open, td)}</aside>
     <section class="sec areasec" id="areas"><h2>Bereiche <small>${open.length} offen</small></h2><div class="areas">${tiles}</div></section>
   </div>`;
 }
 
 function renderAgenda(td) {
-  const head = `<h2>Heute <small class="mono">KW ${isoWeek(td)}</small></h2>`;
+  const head = '<h2>Termine heute</h2>';
   if (!getCfg().splitUrl) return `<section class="sec" id="agenda">${head}<p class="note">Termine anzeigen: unter Setup den Connector verbinden.</p></section>`;
   const now = Date.now();
   const evs = Logic.eventsOn(cal.events, td);
@@ -205,17 +194,17 @@ function renderAgenda(td) {
     let soon = '';
     if (ev === next) {
       const min = Math.round((Date.parse(ev.startIso) - now) / 60000);
-      soon = `<small class="mono">als Nächstes, in ${min < 60 ? `${min} Min` : `${Math.floor(min / 60)} Std ${min % 60} Min`}</small>`;
+      soon = `<small class="soon">als Nächstes, in ${min < 60 ? `${min} Min` : `${Math.floor(min / 60)} Std ${min % 60} Min`}</small>`;
     }
     const where = [ev.ort, ev.kalender].filter(Boolean).join(', ');
-    return `<li class="${past ? 'past' : ''}${ev === next ? ' next' : ''}"><div class="r"><time>${ev.ganztaegig ? 'ganztags' : esc(hhmm(ev.startIso))}</time><p class="what">${esc(ev.titel || '(ohne Titel)')}${where ? `<small>${esc(where)}</small>` : ''}${soon}</p><span class="dot"></span></div></li>`;
+    return `<li class="${past ? 'past' : ''}${ev === next ? ' next' : ''}"><div class="r"><time>${ev.ganztaegig ? 'ganztags' : esc(hhmm(ev.startIso))}</time><p class="what">${esc(ev.titel || '(ohne Titel)')}${where ? `<small>${esc(where)}</small>` : ''}${soon}</p></div></li>`;
   });
   return `<section class="sec" id="agenda">${head}${rows.length ? `<ol class="agenda">${rows.join('')}</ol>` : '<p class="note">Heute keine Termine.</p>'}${cal.error ? `<p class="note">${esc(cal.error)}</p>` : ''}</section>`;
 }
 
 function renderFristen(open, td) {
   const list = open.filter((t) => t.due).sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : 0)).slice(0, 5);
-  const rows = list.map((t) => `<li class="${t.due < td ? 'hot' : ''}" style="--t:var(--${t.area})"><button class="r" data-open="${t.id}"><time>${dueShort(t.due, td)}</time><span class="what">${esc(t.title)}<small>${esc(area(t.area).name)}</small></span><span class="dot"></span></button></li>`).join('');
+  const rows = list.map((t) => `<li class="${t.due < td ? 'hot' : ''}" style="--t:var(--${t.area})"><button class="r" data-open="${t.id}"><time>${dueShort(t.due, td)}</time><span class="what">${esc(t.title)}<small>${esc(area(t.area).name)}</small></span>${t.due < td ? '<span class="dot" aria-hidden="true"></span>' : ''}</button></li>`).join('');
   return `<section id="fristen"><h3 class="sub">Fristen <small>die nächsten</small></h3>${rows ? `<ol class="agenda dl">${rows}</ol>` : '<p class="note">Keine Fristen offen.</p>'}</section>`;
 }
 
@@ -261,12 +250,11 @@ function deckCard(t, i) {
 function pileHTML() {
   const n = doneToday();
   const slips = Array.from({ length: Math.min(n, 4) }, (_, i) => `<span class="slip" style="transform:perspective(260px) translateY(${-i * 4}px) rotateX(58deg) rotateZ(${[0, -3, 2.5, -1.5][i]}deg)"></span>`).join('');
-  return `<div class="pile" id="pile" role="img" aria-label="Heute erledigt: ${n}"><div class="tray" id="tray">${slips}</div><span class="lbl" aria-hidden="true">Erledigt <span class="mono" id="pileN">${n}</span></span></div>`;
+  return `<div class="pile${n ? '' : ' none'}" id="pile" role="img" aria-label="Heute erledigt: ${n}"><div class="tray" id="tray">${slips}</div><span class="lbl" aria-hidden="true"><span id="pileN">${n}</span> erledigt</span></div>`;
 }
 
 function renderDeck(open) {
   const cards = Logic.rank(state.tasks, today(), skip).slice(0, 4);
-  const mins = open.reduce((n, t) => n + (((t.steps || []).find((s) => !s.done) || {}).min || 0), 0);
   const empty = !state.tasks.length
     ? '<div class="deck-empty"><b>Noch nichts hier, das ist okay.</b><p>Schreib oben auf, was dir gerade im Kopf rumgeht. Ein Wort reicht.</p></div>'
     : !cards.length ? '<div class="deck-empty"><b>Alles abgelegt.</b><p>Der Stapel ist leer. Zeit für eine echte Pause.</p></div>' : '';
@@ -274,15 +262,15 @@ function renderDeck(open) {
   const off = cards.length ? '' : ' disabled';
   return `<section class="deckSec" id="deckSec" aria-label="Stapel">
     <div class="head"><span class="big" aria-hidden="true">${open.length}</span>
-      <p class="headTxt"><b><span class="sr">${open.length} </span>${open.length === 1 ? 'Schritt' : 'Schritte'} im Stapel</b>${mins ? `<span>zusammen <span class="mono">${mins} Min</span></span>` : ''}</p>${pileHTML()}</div>
+      <p class="headTxt"><b><span class="sr">${open.length} </span>${open.length === 1 ? 'Aufgabe' : 'Aufgaben'} offen</b><span>eine nach der anderen</span></p>${pileHTML()}</div>
     <div class="deck" id="deck" aria-live="polite">${cards.map(deckCard).join('')}${empty}</div>
     <div class="actions">
       <button class="act primary" data-act="done" data-id="${id}"${off}>${svg('check')}Fertig</button>
-      <button class="act" data-act="later" data-id="${id}"${off}>${svg('later')}Später</button>
-      <button class="act" data-act="split" data-id="${id}"${off}>${svg('split')}Zerlegen</button>
-      <a class="act" href="../index.html">${svg('focus')}Fokus</a>
+      <button class="act" data-act="later" data-id="${id}"${off}>Später</button>
+      <button class="act" data-act="split" data-id="${id}"${off}>Zerlegen</button>
+      <a class="act" href="../index.html">Fokus</a>
     </div>
-    <p class="hint">Nach rechts ablegen, nach links für später.</p></section>`;
+    ${getCfg().seenHint ? '' : '<p class="hint">Nach rechts ablegen, nach links für später.</p>'}</section>`;
 }
 
 // Karten starten an ihrer alten Stelle (from: id -> transform) oder von hinten, dann 45 ms versetzt
@@ -540,7 +528,7 @@ function renderNav() {
   const item = (id, label) => `<button type="button" data-view="${id}"${cur(view === id)}>${svg(id)}<span>${label}</span></button>`;
   $('#nav').innerHTML = `<p class="brand">${svg('mark')}Zentrale</p>
     <div class="sidenav">${item('now', 'Heute')}${item('week', 'Woche')}<div class="sep"></div>${areas().map((a) => item(a.id, esc(a.name))).join('')}</div>
-    <div class="sidefoot"><p>Ein Schritt nach dem anderen. Der Rest wartet geduldig.</p><div class="sidenav">${item('settings', 'Einstellungen')}</div></div>`;
+    <div class="sidefoot"><div class="sidenav">${item('settings', 'Einstellungen')}</div></div>`;
   $('#bar').innerHTML = `<p class="brand">${svg('mark')}Zentrale</p><button class="iconbtn" type="button" data-view="settings" aria-label="Einstellungen"${cur(view === 'settings')}>${svg('settings')}</button>`;
   $('#tabs').innerHTML = `${item('now', 'Heute')}${item('week', 'Woche')}<button type="button" data-act="areas"${cur(isArea)}>${svg('areas')}<span>Bereiche</span></button>`;
 }
