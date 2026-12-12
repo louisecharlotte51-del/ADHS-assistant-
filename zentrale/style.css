@@ -80,6 +80,7 @@
   --ground: #F6F2FF;
   --ground-2: #ECE5FB;
   --paper: #FFFEFF;
+  --card: #F7EBEF;           /* gedämpftes Rosa für alle Karten im Stapel */
   --paper-2: #FBF9FF;
   --ink: #3B2541;            /* Beerentinte: Text 1 */
   --ink-soft: #6A536F;       /* Text 2 – die einzige zweite Textfarbe */
@@ -215,7 +216,7 @@ input:focus, select:focus, textarea:focus { outline: none; box-shadow: 0 0 0 1.5
 
 .deck { position: relative; height: 270px; margin-top: 18px; perspective: 1300px; perspective-origin: 50% 20%; }
 .dcard {
-  position: absolute; left: 0; right: 0; top: 0; height: 232px; background: color-mix(in srgb, var(--t, var(--paper)) 55%, #fff); border-radius: 18px; box-shadow: var(--shadow), 0 0 0 1px var(--rule-2);
+  position: absolute; left: 0; right: 0; top: 0; height: 232px; background: var(--card); border-radius: 18px; box-shadow: var(--shadow), 0 0 0 1px var(--rule-2);
   display: grid; grid-template-columns: 62px 1fr; touch-action: pan-y; transform-origin: 50% 100%; will-change: transform; backface-visibility: hidden;
   transition: transform 420ms var(--ease-out), opacity 300ms ease; -webkit-user-select: none; user-select: none;
 }
