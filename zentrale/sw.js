@@ -1,8 +1,9 @@
 // Offline-Cache: Zentrale funktioniert nach dem ersten Öffnen auch ohne Internet
-const CACHE = 'zentrale-v2';
+const CACHE = 'zentrale-v3';
 const FILES = [
   './', 'index.html', 'style.css', 'logic.js', 'app.js', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
+  'fonts/IBMPlexMono-400-latin-ext.woff2', 'fonts/IBMPlexMono-400-latin.woff2', 'fonts/IBMPlexMono-500-latin-ext.woff2', 'fonts/IBMPlexMono-500-latin.woff2', 'fonts/InstrumentSans-400-600-latin-ext.woff2', 'fonts/InstrumentSans-400-600-latin.woff2', 'fonts/Newsreader-300-600-latin-ext.woff2', 'fonts/Newsreader-300-600-latin.woff2',
 ];
 
 self.addEventListener('install', (e) => {
