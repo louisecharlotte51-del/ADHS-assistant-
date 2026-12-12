@@ -417,3 +417,23 @@ input[type=radio] { min-height: 0; width: 18px; height: 18px; padding: 0; margin
   .btn, .act, .item, .tile, .kpi, .tabs button, .iconbtn, .addbtn, .seg button, .nav button, button.r, .pile { transition: background-color 200ms ease; }
   .btn:active, .act:active, .item:active, .tile:active, .kpi:active, .tabs button:active, .iconbtn:active, .addbtn:active, .seg button:active, .nav button:active, button.r:active { transform: none; }
 }
+
+/* ---------- Weniger Dashboard, mehr Planerseite ---------- */
+.hello h1 { margin: 0; font-size: clamp(44px, 11vw, 64px); line-height: 1; font-weight: 400; letter-spacing: -0.02em; }
+.hello .date { margin-top: 6px; }
+.capture .opts { display: none; }
+.capture:focus-within .opts { display: flex; }
+.pile.none .tray { display: none; }
+.pile.none .lbl { visibility: hidden; }
+.tile b .cnt { font-weight: 400; font-size: 15px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.agenda .what small.soon { font-size: 14px; color: var(--ink); }
+.actions { display: flex; align-items: center; gap: 4px; }
+.act { min-height: 48px; flex-direction: row; padding: 0 14px; background: transparent; box-shadow: none; border-radius: 999px; font-size: 16px; }
+.act.primary { flex: 1; max-width: 220px; gap: 8px; padding: 0 22px; margin-right: 6px; }
+@media (hover: hover) and (pointer: fine) { .act:not(.primary):hover { background: rgba(53, 30, 40, .06); } }
+/* Handy: Fertig über die ganze Breite, die drei leisen Knöpfe darunter gleich verteilt */
+@media (max-width: 600px) {
+  .actions { flex-wrap: wrap; gap: 2px; }
+  .act.primary { flex: 1 1 100%; max-width: none; margin: 0 0 4px; min-height: 52px; }
+  .act:not(.primary) { flex: 1; padding: 0 6px; }
+}
