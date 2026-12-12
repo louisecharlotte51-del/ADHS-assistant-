@@ -76,11 +76,11 @@
 }
 
 :root {
-  /* „Sorbet": Vanille-Grund, fröhliche Pastelltöne je Bereich, Beerentinte */
-  --ground: #FFF5EA;
-  --ground-2: #FBE9D9;
-  --paper: #FFFDFA;
-  --paper-2: #FFF8F1;
+  /* „Sorbet": Lavendel-Grund, fröhliche Pastelltöne je Bereich, Beerentinte */
+  --ground: #F6F2FF;
+  --ground-2: #ECE5FB;
+  --paper: #FFFEFF;
+  --paper-2: #FBF9FF;
   --ink: #3B2541;            /* Beerentinte: Text 1 */
   --ink-soft: #6A536F;       /* Text 2 – die einzige zweite Textfarbe */
   --kaki: #F0727F;           /* Korallrosa: nur Markierungen, nie Text */
@@ -140,7 +140,7 @@ main.enter > * > *:nth-child(n+3) { animation-delay: 80ms; }
 .bar {
   position: sticky; top: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between;
   padding: calc(env(safe-area-inset-top) + 6px) 12px 6px 20px;
-  background: rgba(255, 245, 234, .78); -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); box-shadow: 0 1px 0 var(--rule-2);
+  background: rgba(246, 242, 255, .78); -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); box-shadow: 0 1px 0 var(--rule-2);
 }
 .brand { display: flex; align-items: center; gap: 10px; margin: 0; font-family: var(--serif); font-size: 21px; font-variation-settings: "opsz" 30; letter-spacing: -.01em; }
 .brand svg { width: 22px; height: 22px; }
@@ -149,7 +149,7 @@ main.enter > * > *:nth-child(n+3) { animation-delay: 80ms; }
 .tabs {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; justify-content: space-around;
   padding: 6px 8px calc(env(safe-area-inset-bottom) + 6px);
-  background: rgba(255, 245, 234, .80); -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); box-shadow: 0 -1px 0 var(--rule-2);
+  background: rgba(246, 242, 255, .80); -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); box-shadow: 0 -1px 0 var(--rule-2);
 }
 .tabs button {
   min-width: 84px; min-height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
@@ -330,7 +330,7 @@ button.r { cursor: pointer; border-radius: 10px; transition: transform 160ms var
 .sheet { position: fixed; inset: 0; z-index: 70; background: rgba(59, 37, 65, .26); display: flex; align-items: flex-end; justify-content: center; animation: fadein 400ms var(--ease-drawer); }
 .sheet-card {
   width: 100%; max-width: 560px; max-height: 92vh; overflow: auto; border-radius: 24px 24px 0 0; padding: 24px 22px calc(env(safe-area-inset-bottom) + 24px);
-  background: rgba(255, 250, 244, .86); -webkit-backdrop-filter: blur(24px) saturate(1.25); backdrop-filter: blur(24px) saturate(1.25);
+  background: rgba(251, 249, 255, .86); -webkit-backdrop-filter: blur(24px) saturate(1.25); backdrop-filter: blur(24px) saturate(1.25);
   box-shadow: 0 -1px 0 rgba(255, 255, 255, .6) inset, 0 -18px 40px -24px rgba(59, 37, 65, .4);
   animation: sheetup 500ms var(--ease-drawer);
 }
